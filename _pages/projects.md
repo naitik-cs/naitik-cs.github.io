@@ -2,7 +2,7 @@
 layout: page
 title: Projects
 permalink: /projects/
-description: Five CI-verified engineering projects across C++17 systems, Redis Lua distributed backends, graph routing, offline IR evaluation, and full-stack publishing — each with architecture diagrams, reproducible benchmarks, and source code.
+description: Six engineering projects across C++17 systems, Redis Lua distributed backends, graph routing, offline IR evaluation, full-stack publishing, and local-first voice AI — each with architecture diagrams and source code.
 nav: true
 nav_order: 1
 horizontal: false

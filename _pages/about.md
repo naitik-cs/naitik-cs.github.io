@@ -33,7 +33,7 @@ I am a Computer Science and Engineering undergraduate at the **Institute of Engi
 I build software from first principles and verify claims with reproducible benchmarks and automated CI — spanning a POSIX *fsync*-tested LSM-Tree storage engine, a race-free Redis Lua rate limiter and visibility-leased job queue, an offline FAISS/BM25 IR evaluation harness, and a real-scale OpenStreetMap road-network router.
 
 <div class="cta-row">
-  <a href="/projects/" class="cta-btn cta-btn-primary"><i class="fa-solid fa-layer-group"></i> Explore 5 Projects</a>
+  <a href="/projects/" class="cta-btn cta-btn-primary"><i class="fa-solid fa-layer-group"></i> Explore 6 Projects</a>
   <a href="/assets/pdf/Naitik_Sharma_Resume.pdf" target="_blank" rel="noopener noreferrer" class="cta-btn cta-btn-secondary"><i class="fa-solid fa-file-pdf"></i> Resume (PDF)</a>
   <a href="/assets/demos/osm-route-engine/" target="_blank" rel="noopener noreferrer" class="cta-btn cta-btn-secondary"><i class="fa-solid fa-map-location-dot"></i> Live Udaipur Map Demo</a>
 </div>
@@ -51,5 +51,6 @@ I build software from first principles and verify claims with reproducible bench
 | [**OSM Route Engine**](/projects/9_osm_route_engine/) | Graph Algorithms &middot; C++17, Dijkstra, A\*, Leaflet | **0.06 ms** avg & **3.76× fewer nodes** (1.99× faster) on real Udaipur OSM; **6.11 ms** on 102K synthetic grid |
 | [**Knowledge Tracker + IR Eval**](/projects/1_knowledge_tracker/) | Applied AI / IR &middot; FastAPI, React, FAISS, BM25, Gemini | **0.971 MRR@10** & **0.833 Recall@1** (Hybrid RRF, 0.82 ms p95) on 60 CS notes / 35 queries; **26/26** tests in CI |
 | [**Blueprint Library**](/projects/5_blueprint_library/) | Full-Stack &middot; FastAPI, React 19, SQLAlchemy 2.0, Docker | **26 REST endpoints**, **27/27** passing tests, JWT/bcrypt RBAC paywall, Admin CMS & dual-job CI |
+| [**JARVIS AI**](/projects/10_jarvis_ai/) | Applied AI / Voice &middot; Python, Ollama (Llama 3.2), Whisper, aiohttp | Local-first Windows voice assistant, **12 allowlisted tools** (0 `shell=True`), loopback WS HUD, **111 tests** |
 
 </div>
