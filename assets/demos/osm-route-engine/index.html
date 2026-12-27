@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>OSM Route Engine — Live Udaipur Shortest-Path Visualizer</title>
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+      crossorigin=""
+    />
+    <style>
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        background: #0f172a;
+        color: #e2e8f0;
+        display: flex;
+        flex-direction: column;
+        height: 100vh;
+      }
+      header {
+        padding: 12px 20px;
+        background: #1e293b;
+        border-bottom: 1px solid #334155;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      header h1 {
+        margin: 0;
+        font-size: 1.05rem;
+        font-weight: 600;
+        color: #38bdf8;
+      }
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+      }
+      select, button {
+        background: #0f172a;
+        color: #f8fafc;
+        border: 1px solid #475569;
+        border-radius: 6px;
+        padding: 6px 12px;
+        font-size: 0.88rem;
+        cursor: pointer;
+      }
+      button.primary {
+        background: #0284c7;
+        border-color: #0284c7;
+        font-weight: 600;
+      }
+      button.primary:hover { background: #0369a1; }
+      .stats {
+        padding: 8px 20px;
+        background: #0f172a;
+        border-bottom: 1px solid #1e293b;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 20px;
+        font-size: 0.85rem;
+      }
+      .stat-val { color: #38bdf8; font-weight: 700; }
+      .stat-gold { color: #fbbf24; font-weight: 700; }
+      #map { flex: 1; width: 100%; }
+      a.back { color: #94a3b8; font-size: 0.84rem; text-decoration: none; }
+      a.back:hover { color: #fff; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div>
+        <h1>OSM Route Engine &middot; Real Udaipur Road Network</h1>
+        <a class="back" href="/projects/9_osm_route_engine/">&larr; Back to Project Deep Dive</a>
+      </div>
+      <div class="controls">
+        <select id="algo">
+          <option value="astar">A* Search (Haversine Heuristic)</option>
+          <option value="bidirectional">Bidirectional Dijkstra</option>
+          <option value="dijkstra">Standard Dijkstra</option>
+        </select>
+        <button class="primary" id="runBtn">Run Route</button>
+        <button id="randomBtn">Random O-D Pair</button>
+        <button id="compareBtn">Compare All 3</button>
+      </div>
+    </header>
+    <div class="stats" id="statsBar">
+      <span>Click map to set Origin &amp; Destination, or press <strong>Run Route</strong>.</span>
+    </div>
+    <div id="map"></div>
+
+    <script
+      src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+      integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+      crossorigin=""
+    ></script>
+    <script>
+      const map = L.map("map").setView([24.585, 73.701], 14);
+      L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
+        attribution: "&copy; OpenStreetMap contributors &copy; CARTO",
+        maxZoom: 19,
+      }).addTo(map);
+
+      let nodes = [];
+      let adj = [];
+      let srcNode = 0;
+      let dstNode = 0;
+      let clickState = 0;
+      let animTimer = null;
+
+      const exploredLayer = L.layerGroup().addTo(map);
+      const pathLayer = L.layerGroup().addTo(map);
+      const markerLayer = L.layerGroup().addTo(map);
+
+      function haversine(a, b) {
+        const R = 6371000, p = Math.PI / 180;
+        const dlat = (b[0] - a[0]) * p, dlon = (b[1] - a[1]) * p;
+        const s1 = Math.sin(dlat / 2), s2 = Math.sin(dlon / 2);
+        const h = s1 * s1 + Math.cos(a[0] * p) * Math.cos(b[0] * p) * s2 * s2;
+        return 2 * R * Math.atan2(Math.sqrt(h), Math.sqrt(Math.max(0, 1 - h)));
+      }
+
+      class MinHeap {
+        constructor() { this.h = []; }
+        push(item) {
+          this.h.push(item);
+          let i = this.h.length - 1;
+          while (i > 0) {
+            const p = (i - 1) >> 1;
+            if (this.h[p][0] <= this.h[i][0]) break;
+            [this.h[p], this.h[i]] = [this.h[i], this.h[p]];
+            i = p;
+          }
+        }
+        pop() {
+          const top = this.h[0], last = this.h.pop();
+          if (this.h.length) {
+            this.h[0] = last;
+            let i = 0;
+            while (true) {
+              let l = 2 * i + 1, r = 2 * i + 2, s = i;
+              if (l < this.h.length && this.h[l][0] < this.h[s][0]) s = l;
+              if (r < this.h.length && this.h[r][0] < this.h[s][0]) s = r;
+              if (s === i) break;
+              [this.h[i], this.h[s]] = [this.h[s], this.h[i]];
+              i = s;
+            }
+          }
+          return top;
+        }
+        get size() { return this.h.length; }
+      }
+
+      function runAlgorithm(kind, src, dst) {
+        const n = nodes.length;
+        const t0 = performance.now();
+        const explored = [];
+
+        if (kind === "dijkstra" || kind === "astar") {
+          const g = new Float64Array(n).fill(Infinity);
+          const parent = new Int32Array(n).fill(-1);
+          const closed = new Uint8Array(n);
+          const pq = new MinHeap();
+          g[src] = 0;
+          pq.push([kind === "astar" ? haversine(nodes[src], nodes[dst]) : 0, src]);
+          let dist = Infinity;
+
+          while (pq.size) {
+            const [, u] = pq.pop();
+            if (closed[u]) continue;
+            closed[u] = 1;
+            explored.push(u);
+            if (u === dst) { dist = g[u]; break; }
+            for (const [v, w] of adj[u]) {
+              if (closed[v]) continue;
+              const nd = g[u] + w;
+              if (nd < g[v]) {
+                g[v] = nd;
+                parent[v] = u;
+                const prio = kind === "astar" ? nd + haversine(nodes[v], nodes[dst]) : nd;
+                pq.push([prio, v]);
+              }
+            }
+          }
+          const path = [];
+          if (dist < Infinity) {
+            for (let c = dst; c !== -1; c = parent[c]) { path.push(c); if (c === src) break; }
+            path.reverse();
+          }
+          return { dist, explored, path, ms: performance.now() - t0 };
+        }
+
+        // Bidirectional Dijkstra
+        const df = new Float64Array(n).fill(Infinity), db = new Float64Array(n).fill(Infinity);
+        const pf = new Int32Array(n).fill(-1), pb = new Int32Array(n).fill(-1);
+        const sf = new Uint8Array(n), sb = new Uint8Array(n);
+        const pqf = new MinHeap(), pqb = new MinHeap();
+        df[src] = 0; db[dst] = 0;
+        pqf.push([0, src]); pqb.push([0, dst]);
+        let mu = Infinity, meet = -1;
+
+        while (pqf.size && pqb.size) {
+          if (pqf.h[0][0] + pqb.h[0][0] >= mu) break;
+          if (pqf.h[0][0] <= pqb.h[0][0]) {
+            const [d, u] = pqf.pop();
+            if (sf[u]) continue;
+            sf[u] = 1; explored.push(u);
+            for (const [v, w] of adj[u]) {
+              const nd = d + w;
+              if (nd < df[v]) { df[v] = nd; pf[v] = u; pqf.push([nd, v]); }
+              if (db[v] < Infinity && nd + db[v] < mu) { mu = nd + db[v]; meet = v; }
+            }
+          } else {
+            const [d, u] = pqb.pop();
+            if (sb[u]) continue;
+            sb[u] = 1; explored.push(u);
+            for (const [v, w] of adj[u]) {
+              const nd = d + w;
+              if (nd < db[v]) { db[v] = nd; pb[v] = u; pqb.push([nd, v]); }
+              if (df[v] < Infinity && df[v] + nd < mu) { mu = df[v] + nd; meet = v; }
+            }
+          }
+        }
+        const path = [];
+        if (meet !== -1) {
+          for (let c = meet; c !== -1; c = pf[c]) { path.push(c); if (c === src) break; }
+          path.reverse();
+          for (let c = pb[meet]; c !== -1; c = pb[c]) path.push(c);
+        }
+        return { dist: mu, explored, path, ms: performance.now() - t0 };
+      }
+
+      function nearestNode(lat, lon) {
+        let best = 0, bestD = Infinity;
+        for (let i = 0; i < nodes.length; i++) {
+          const d = (nodes[i][0] - lat) ** 2 + (nodes[i][1] - lon) ** 2;
+          if (d < bestD) { bestD = d; best = i; }
+        }
+        return best;
+      }
+
+      function drawMarkers() {
+        markerLayer.clearLayers();
+        L.circleMarker(nodes[srcNode], { radius: 8, color: "#10b981", fillColor: "#10b981", fillOpacity: 1 })
+          .bindTooltip("Origin", { permanent: false }).addTo(markerLayer);
+        L.circleMarker(nodes[dstNode], { radius: 8, color: "#f43f5e", fillColor: "#f43f5e", fillOpacity: 1 })
+          .bindTooltip("Destination", { permanent: false }).addTo(markerLayer);
+      }
+
+      function animateResult(kind, res) {
+        if (animTimer) cancelAnimationFrame(animTimer);
+        exploredLayer.clearLayers();
+        pathLayer.clearLayers();
+        drawMarkers();
+
+        const total = res.explored.length;
+        const batch = Math.max(15, Math.ceil(total / 45));
+        let idx = 0;
+
+        function step() {
+          const end = Math.min(idx + batch, total);
+          for (; idx < end; idx++) {
+            const pt = nodes[res.explored[idx]];
+            L.circleMarker(pt, { radius: 2, stroke: false, fillColor: "#38bdf8", fillOpacity: 0.45 }).addTo(exploredLayer);
+          }
+          if (idx < total) {
+            animTimer = requestAnimationFrame(step);
+          } else if (res.path.length) {
+            const latlngs = res.path.map((i) => nodes[i]);
+            L.polyline(latlngs, { color: "#fbbf24", weight: 4.5, opacity: 0.95 }).addTo(pathLayer);
+          }
+        }
+        step();
+
+        document.getElementById("statsBar").innerHTML =
+          `<span>Algorithm: <span class="stat-val">${kind.toUpperCase()}</span></span>` +
+          `<span>Distance: <span class="stat-gold">${(res.dist / 1000).toFixed(2)} km</span></span>` +
+          `<span>Nodes Explored: <span class="stat-val">${res.explored.length.toLocaleString()} / ${nodes.length.toLocaleString()}</span></span>` +
+          `<span>JS Runtime: <span class="stat-val">${res.ms.toFixed(2)} ms</span></span>`;
+      }
+
+      function pickFarPair() {
+        srcNode = nearestNode(24.576, 73.684);
+        dstNode = nearestNode(24.595, 73.718);
+      }
+
+      fetch("udaipur_graph.json")
+        .then((r) => r.json())
+        .then((data) => {
+          nodes = data.nodes;
+          adj = Array.from({ length: nodes.length }, () => []);
+          for (const [u, v, w] of data.edges) {
+            adj[u].push([v, w]);
+            adj[v].push([u, w]);
+          }
+          pickFarPair();
+          animateResult("astar", runAlgorithm("astar", srcNode, dstNode));
+        });
+
+      map.on("click", (e) => {
+        const picked = nearestNode(e.latlng.lat, e.latlng.lng);
+        if (clickState === 0) { srcNode = picked; clickState = 1; drawMarkers(); }
+        else {
+          dstNode = picked; clickState = 0;
+          const k = document.getElementById("algo").value;
+          animateResult(k, runAlgorithm(k, srcNode, dstNode));
+        }
+      });
+
+      document.getElementById("runBtn").onclick = () => {
+        const k = document.getElementById("algo").value;
+        animateResult(k, runAlgorithm(k, srcNode, dstNode));
+      };
+      document.getElementById("randomBtn").onclick = () => {
+        srcNode = Math.floor(Math.random() * nodes.length);
+        dstNode = Math.floor(Math.random() * nodes.length);
+        const k = document.getElementById("algo").value;
+        animateResult(k, runAlgorithm(k, srcNode, dstNode));
+      };
+      document.getElementById("compareBtn").onclick = () => {
+        const rd = runAlgorithm("dijkstra", srcNode, dstNode);
+        const rb = runAlgorithm("bidirectional", srcNode, dstNode);
+        const ra = runAlgorithm("astar", srcNode, dstNode);
+        animateResult("astar", ra);
+        document.getElementById("statsBar").innerHTML =
+          `<span>Distance: <span class="stat-gold">${(ra.dist / 1000).toFixed(2)} km</span></span>` +
+          `<span>Dijkstra: <span class="stat-val">${rd.explored.length} nodes (${rd.ms.toFixed(2)} ms)</span></span>` +
+          `<span>Bidirectional: <span class="stat-val">${rb.explored.length} nodes (${rb.ms.toFixed(2)} ms)</span></span>` +
+          `<span>A*: <span class="stat-gold">${ra.explored.length} nodes (${ra.ms.toFixed(2)} ms, ${(rd.explored.length / Math.max(1, ra.explored.length)).toFixed(1)}x fewer)</span></span>`;
+      };
+    </script>
+  </body>
+</html>

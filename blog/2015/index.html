@@ -24,7 +24,7 @@ ninja.data = [{
     },
   },{id: "nav-projects",
           title: "projects",
-          description: "Engineering deep dives across Applied AI, Full-Stack Web Systems, and Data Structures &amp; Algorithms — complete with architecture diagrams, technical breakdowns, and source code.",
+          description: "Engineering deep dives across Systems &amp; Distributed Backend, Applied AI &amp; RAG, Full-Stack Web Platforms, and Algorithms &amp; DSA — complete with real measured benchmarks, Mermaid architecture diagrams, live demos, and source code.",
           section: "Navigation",
           handler: () => {
             window.location.href = "/projects/";
@@ -417,12 +417,12 @@ ninja.data = [{
           section: "News",},{id: "news-worked-as-a-python-programming-intern-at-codsoft-building-python-and-data-structures-assignments-focused-on-logic-building-clean-code-and-debugging-github",
           title: 'Worked as a Python Programming Intern at CodSoft, building Python and data-structures assignments...',
           description: "",
-          section: "News",},{id: "news-built-and-shipped-three-flagship-projects-knowledge-tracker-socratic-ai-study-coach-with-faiss-rag-amp-amp-gemini-ai-vandrishti-computer-vision-amp-amp-nasa-firms-forest-intelligence-platform-and-blueprint-library-full-stack-fastapi-react-19-ebook-platform-with-jwt-auth-amp-amp-docker",
-          title: 'Built and shipped three flagship projects: Knowledge Tracker (Socratic AI study coach with...',
+          section: "News",},{id: "news-shipped-4-benchmark-driven-engineering-projects-with-full-ci-lsm-kv-c-17-lsm-tree-storage-engine-99-3-disk-i-o-saved-via-bloom-filters-pulsequeue-22-1k-req-s-redis-lua-rate-limiter-amp-amp-job-queue-osm-route-engine-c-17-router-live-udaipur-map-demo-and-the-hybrid-rag-eval-harness-faiss-bm25-rrf-reranker",
+          title: 'Shipped 4 benchmark-driven engineering projects with full CI: LSM-KV (C++17 LSM-Tree storage engine,...',
           description: "",
-          section: "News",},{id: "projects-knowledge-tracker",
-          title: 'Knowledge Tracker',
-          description: "AI Socratic Study Coach &amp; Ebbinghaus Knowledge Decay Predictor built with React, FastAPI, SQLite, Gemini AI, FAISS RAG, and Pytest (2026).",
+          section: "News",},{id: "projects-knowledge-tracker-rag-eval-bench",
+          title: 'Knowledge Tracker + RAG Eval Bench',
+          description: "AI Socratic Study Coach, Ebbinghaus Knowledge Decay Predictor &amp; Hybrid RAG Evaluation Harness (BM25, FAISS IndexFlatIP, RRF, Two-Stage Reranker — 0.947 MRR@10 across 60 passages / 35 queries) (2026).",
           section: "Projects",handler: () => {
               window.location.href = "/projects/1_knowledge_tracker/";
             },},{id: "projects-vandrishti",
@@ -450,6 +450,21 @@ ninja.data = [{
           description: "Modular full-stack hotel operations platform for real-time room occupancy, reservations, check-in/out workflows, automated billing, and role-based access control (2026).",
           section: "Projects",handler: () => {
               window.location.href = "/projects/6_staysync_hotel/";
+            },},{id: "projects-lsm-kv-storage-engine-c-17",
+          title: 'LSM-KV Storage Engine (C++17)',
+          description: "Crash-safe LSM-Tree key-value store in C++17 with CRC32 WAL, SSTables, Bloom filters (99.3% disk I/O eliminated, 25.6× speedup), LRU cache, and compaction (2026).",
+          section: "Projects",handler: () => {
+              window.location.href = "/projects/7_lsm_kv/";
+            },},{id: "projects-pulsequeue-distributed-rate-limiter-amp-job-queue",
+          title: 'PulseQueue — Distributed Rate Limiter &amp;amp; Job Queue',
+          description: "FastAPI + Redis Lua (EVALSHA) microservice hitting 22.1k req/s Token Bucket &amp; 18.2k req/s Sliding Window with 0 concurrency overshoot, idempotent jobs, exponential backoff, DLQ replay &amp; Prometheus metrics (2026).",
+          section: "Projects",handler: () => {
+              window.location.href = "/projects/8_pulsequeue/";
+            },},{id: "projects-osm-route-engine-c-17-live-map",
+          title: 'OSM Route Engine (C++17 + Live Map)',
+          description: "High-speed C++17 shortest-path engine comparing Dijkstra, Bidirectional Dijkstra, and A* (Haversine) on real OpenStreetMap Udaipur roads (3.63× fewer nodes, 0.08 ms) and a 102K-node city graph, with a live Leaflet visualizer (2026).",
+          section: "Projects",handler: () => {
+              window.location.href = "/projects/9_osm_route_engine/";
             },},{id: "teachings-data-science-fundamentals",
           title: 'Data Science Fundamentals',
           description: "This course covers the foundational aspects of data science, including data collection, cleaning, analysis, and visualization. Students will learn practical skills for working with real-world datasets.",
