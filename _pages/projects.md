@@ -2,10 +2,10 @@
 layout: page
 title: projects
 permalink: /projects/
-description: Engineering deep dives across Applied AI, Full-Stack Web Systems, and Data Structures & Algorithms — complete with architecture diagrams, technical breakdowns, and source code.
+description: Engineering deep dives across Systems & Distributed Backend, Applied AI & RAG, Full-Stack Web Platforms, and Algorithms & DSA — complete with real measured benchmarks, Mermaid architecture diagrams, live demos, and source code.
 nav: true
 nav_order: 1
-display_categories: [AI, Full-Stack, DSA]
+display_categories: [Systems, AI, Full-Stack, DSA]
 horizontal: false
 ---
 

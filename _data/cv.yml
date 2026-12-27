@@ -5,10 +5,10 @@ cv:
   phone: "+91-7426880340"
   website: https://naitik-cs.github.io
   summary: >-
-    Computer Science & Engineering undergraduate specializing in Python, Data Structures &
-    Algorithms, Full-Stack Web Development (FastAPI, React, SQL), and Applied AI (RAG, FAISS,
-    Computer Vision). Focused on building reliable, real-world software systems with clean
-    architecture and automated testing.
+    Computer Science & Engineering undergraduate specializing in Systems Programming (C++17),
+    Distributed Backends (FastAPI, Redis Lua, Docker), Data Structures & Algorithms, and
+    Applied AI / Information Retrieval (FAISS, BM25, RAG). Focused on building benchmark-verified,
+    fault-tolerant software systems with clean architecture and automated CI.
 
   social_networks:
     - network: GitHub
@@ -24,7 +24,7 @@ cv:
         start_date: "2024"
         end_date: "2028 (Expected)"
         courses:
-          - "Relevant Coursework: Data Structures & Algorithms, OOP, Database Management Systems (SQL), Software Engineering."
+          - "Relevant Coursework: Data Structures & Algorithms, OOP, Database Management Systems (SQL), Operating Systems, Software Engineering."
 
     Experience:
       - company: CodSoft
@@ -36,102 +36,105 @@ cv:
           - Strengthened debugging, algorithmic problem-solving, and clean-code practices through iterative testing across internship deliverables.
 
     Projects:
-      - name: Knowledge Tracker – Personalized AI Study Coach
+      - name: LSM-KV – Crash-Safe LSM-Tree Key-Value Storage Engine
+        url: https://github.com/naitik-cs/Projects/tree/main/lsm-kv
+        date: "2026"
+        summary: C++17, WAL (CRC32), SSTables, Bloom Filters, LRU Cache, Compaction
+        highlights:
+          - Built an embedded LSM-Tree storage engine from scratch in C++17 achieving 765k seq writes/s (0.79 us p50) and 4.10M warm LRU reads/s with CRC32-framed WAL crash recovery.
+          - Embedded Kirsch-Mitzenmacher Bloom filters (10 bits/key, 0.77% FPR) inside SSTable trailers, eliminating 99.30% of missing-key disk reads (25.57x throughput speedup to 5.05M ops/s).
+          - Implemented tiered SSTable compaction reclaiming 50.01% disk space (28 SSTables merged in 58.1 ms) and range scans; automated tests run in GitHub Actions CI.
+
+      - name: PulseQueue – Distributed Rate Limiter & Fault-Tolerant Job Queue
+        url: https://github.com/naitik-cs/Projects/tree/main/pulsequeue
+        date: "2026"
+        summary: Python, FastAPI, Redis 7 Lua (EVALSHA), Prometheus, Docker Compose
+        highlights:
+          - Engineered atomic Token Bucket (22.1k req/s, 0.56 ms p99) and Sliding Window Log (18.2k req/s) rate limiters executing inside Redis Lua with 0 overshoot across 32 concurrent threads.
+          - Built a Redis-backed job queue (4.05k enqueues/s) featuring Idempotency-Key deduplication (SET NX), exponential backoff with jitter, Dead-Letter Queue replay, and Prometheus /metrics histograms.
+
+      - name: Knowledge Tracker & Hybrid RAG Evaluation Harness
         url: https://github.com/naitik-cs/knowledge-tracker
         date: "2026"
-        summary: React, FastAPI, SQLite, Gemini AI, FAISS, Pytest
+        summary: Python, FastAPI, React, SQLite, FAISS, Okapi BM25, Gemini AI, Pytest
         highlights:
-          - Built a full-stack study platform using React, FastAPI, SQLite, and Gemini AI with user authentication, personalized study profiles, and persistent conversation history.
-          - Designed an AI-powered Socratic Study Coach that guides learners through targeted follow-up questions rather than directly giving away answers.
-          - Implemented hybrid RAG combining FAISS vector semantic search over uploaded study PDFs with TF-IDF search across personal notes; wrote automated Pytest suites for API, auth, retention, and recommendation modules.
+          - Built an AI Socratic Study Coach & Ebbinghaus memory-decay analytics platform (React, FastAPI, SQLite, Gemini AI) backed by 26/26 automated Pytest tests in CI.
+          - Engineered a reproducible IR evaluation suite benchmarking TF-IDF, Okapi BM25, Dense FAISS (IndexFlatIP), Hybrid RRF, and Two-Stage Reranking across 60 CS passages / 35 queries — boosting Recall@1 to 0.833 (+4.3%) and MRR@10 to 0.947 at 1.60 ms p95.
 
-      - name: VanDrishti – AI-Powered Forest Intelligence Platform
+      - name: OSM Route Engine – Real-Scale City Road-Network Router & Live Visualizer
+        url: https://github.com/naitik-cs/Projects/tree/main/osm-route-engine
         date: "2026"
-        summary: Python, Computer Vision, Graph Algorithms, NASA FIRMS
+        summary: C++17, Dijkstra, Bidirectional Dijkstra, A* (Haversine), OpenStreetMap, Leaflet
         highlights:
-          - Developed an AI platform for forest site assessment, automated tree analysis, and environmental monitoring.
-          - Implemented computer-vision tree detection and enumeration on RGB imagery to quantify canopy density.
-          - Formulated optimal field traversal as a shortest-path graph problem using Dijkstra's algorithm, and integrated NASA FIRMS satellite fire-detection data with satellite-imagery degradation-risk analysis.
+          - Implemented exact Dijkstra, Bidirectional Dijkstra, and A* (admissible Haversine heuristic) in C++17 (-O3), verified bit-for-bit identical across 50 random O-D pairs.
+          - Benchmarked on real Udaipur OpenStreetMap roads (5,447 nodes / 12,222 edges: A* achieves 0.08 ms avg with 3.63x fewer explored nodes) and a 102,400-node / 426,822-edge city network (6.21 ms); deployed an interactive Leaflet demo at naitik-cs.github.io.
 
       - name: Blueprint Library – Full-Stack Ebook Publishing Platform
         url: https://github.com/naitik-cs/Blueprint-Library
         date: "2026"
-        summary: React 19, FastAPI, SQLAlchemy 2.0, JWT, Docker
+        summary: React 19, FastAPI, SQLAlchemy 2.0, JWT, Docker, Nginx, GitHub Actions
         highlights:
-          - Architected a full-stack digital reading platform using FastAPI, SQLAlchemy 2.0 / Alembic, and React 19 + Tailwind CSS, packaged with Docker Compose and GitHub Actions CI.
-          - Implemented JWT (PyJWT/bcrypt) authentication, role-based access control (READER/ADMIN), a free/premium chapter paywall engine, and an Admin CMS for managing categories, books, and chapters.
-          - Built cross-device debounced reading-progress synchronization, personal bookmarks, and customizable reader typography/theme controls.
+          - Architected a 26-endpoint FastAPI + SQLAlchemy 2.0 + React 19 publishing platform (27/27 passing tests) with JWT/bcrypt RBAC paywall, debounced progress sync, Admin CMS, and multi-stage Docker CI/CD.
 
-      - name: Music Player – Doubly Linked List Web App
-        url: https://github.com/naitik-cs/Music-Player-using-DLL-doubly-linked-list-DSA-
-        start_date: "2025"
-        end_date: "2026"
-        summary: Python, Flask, SQLite, Doubly Linked List
+      - name: VanDrishti – AI-Powered Forest Intelligence Platform
+        date: "2026"
+        summary: Python, Computer Vision, Dijkstra's Algorithm, NASA FIRMS
         highlights:
-          - Implemented a custom Doubly Linked List playlist engine in Python supporting O(1) play-next, play-previous, repeat, and bidirectional traversal with pointer edge-case handling for empty and single-node playlists.
-          - Extended the core data structure into a Flask + SQLite REST backend to serve interactive playlist controls.
-
-      - name: Browser History Management System
-        url: https://github.com/naitik-cs/Projects
-        date: "2025"
-        summary: Python, Doubly Linked List
-        highlights:
-          - Built a browser history navigation simulator using a doubly linked list.
-          - Implemented visit, back, and forward navigation using a current-position pointer.
+          - Built an AI forest monitoring platform combining RGB computer-vision tree enumeration, Dijkstra field path planning, and NASA FIRMS satellite fire & degradation-risk analysis.
 
     Skills:
       - name: Languages
         icon: fa-solid fa-code
         keywords:
+          - C++17
           - Python
           - C
-          - C++
           - JavaScript
           - SQL
+          - Lua
           - HTML/CSS
 
-      - name: Web & Backend
+      - name: Systems & Distributed Backend
         icon: fa-solid fa-server
         keywords:
           - FastAPI
           - Flask
-          - React
-          - Vite
-          - Tailwind CSS
-          - SQLAlchemy
+          - Redis (Lua / EVALSHA)
+          - LSM-Trees & WAL
+          - Bloom Filters
+          - SQLAlchemy 2.0
           - Alembic
           - REST APIs
-          - JWT Authentication
+          - JWT Auth
+          - Prometheus
 
-      - name: AI / ML & Retrieval
+      - name: AI / ML & Information Retrieval
         icon: fa-solid fa-brain
         keywords:
-          - Retrieval-Augmented Generation (RAG)
           - FAISS
+          - Okapi BM25
+          - Hybrid RAG & RRF
+          - Reranking
           - scikit-learn
           - TF-IDF
           - Gemini AI
           - Computer Vision
 
-      - name: Core CS & Databases
+      - name: Frontend, Databases & DevOps
         icon: fa-solid fa-database
         keywords:
-          - Data Structures & Algorithms (Linked Lists, Stacks, Queues, Trees, Graphs, Dijkstra's, Recursion, Sorting/Searching)
-          - OOP
-          - SQLite
+          - React 19
+          - Vite
+          - Tailwind CSS
+          - Leaflet.js
           - PostgreSQL
-          - Relational Database Design
-
-      - name: Developer Tools
-        icon: fa-solid fa-wrench
-        keywords:
-          - Git
-          - GitHub
-          - GitHub Actions (CI/CD)
-          - Docker
+          - SQLite
+          - Docker & Compose
+          - Nginx
+          - GitHub Actions CI
           - Pytest
-          - VS Code
+          - CMake / Make
 
-    Achievements & Problem Solving:
-      - bullet: "**Data Structures & Algorithms:** Consistently solve algorithmic challenges on **LeetCode** and build pointer-based DSA projects including a Doubly Linked List [Browser History Management System](https://github.com/naitik-cs/Projects) and Playlist Engine."
-      - bullet: "**Applied Software & AI Portfolio:** Designed and shipped end-to-end full-stack, RAG, and computer-vision applications open-sourced at [github.com/naitik-cs](https://github.com/naitik-cs)."
+    Achievements & Engineering Highlights:
+      - bullet: "**Benchmarked Open-Source Systems & AI Portfolio:** Built and CI-tested C++17 storage/routing engines, Redis Lua distributed infrastructure, and FAISS hybrid RAG evaluation suites at [github.com/naitik-cs](https://github.com/naitik-cs)."
+      - bullet: "**Data Structures & Algorithms:** Consistently solve algorithmic challenges on **LeetCode** and ship pointer/graph-based implementations including [OSM Route Engine](https://naitik-cs.github.io/assets/demos/osm-route-engine/) and a Doubly Linked List Flask Music Player."

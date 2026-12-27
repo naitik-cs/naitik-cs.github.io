@@ -4,14 +4,13 @@
 \usepackage[utf8]{inputenc}
 \usepackage[bitstream-charter]{mathdesign}
 \usepackage{microtype}
-\usepackage[top=0.4in, bottom=0.4in, left=0.5in, right=0.5in]{geometry}
+\usepackage[top=0.38in, bottom=0.38in, left=0.48in, right=0.48in]{geometry}
 \usepackage[explicit]{titlesec}
 \usepackage{enumitem}
 \usepackage{xcolor}
 \usepackage{tabularx}
 \usepackage[hidelinks]{hyperref}
 
-% Accent color (refined deep navy)
 \definecolor{accent}{HTML}{1B365D}
 \definecolor{muted}{HTML}{4A5568}
 \definecolor{rulegray}{HTML}{CBD5E0}
@@ -31,13 +30,11 @@
 \raggedbottom
 \raggedright
 
-% Section formatting
 \titleformat{\section}
   {\bfseries\normalsize\color{accent}}
   {}{0em}{\MakeUppercase{#1}}[\color{accent}\titlerule]
-\titlespacing*{\section}{0pt}{6.5pt}{3pt}
+\titlespacing*{\section}{0pt}{6pt}{2.5pt}
 
-% Custom helpers
 \newcommand{\resumeSubheading}[4]{%
   \par\vspace{1pt}%
   \begin{tabularx}{\textwidth}{@{}X r@{}}
@@ -54,15 +51,14 @@
 }
 
 \newcommand{\resumeItem}[1]{\item\small{#1}}
-
-\newcommand{\resumeItemListStart}{\begin{itemize}[leftmargin=0.16in, label=\textbullet, topsep=1.5pt, itemsep=1pt, parsep=0pt]}
+\newcommand{\resumeItemListStart}{\begin{itemize}[leftmargin=0.16in, label=\textbullet, topsep=1.5pt, itemsep=0.8pt, parsep=0pt]}
 \newcommand{\resumeItemListEnd}{\end{itemize}\vspace{1.5pt}}
 
 \begin{document}
 
 % ---------- HEADER ----------
 \begin{center}
-  {\LARGE\bfseries\color{accent} Naitik Sharma}\\[4pt]
+  {\LARGE\bfseries\color{accent} Naitik Sharma}\\[3pt]
   \small
   \href{mailto:naitiksharma6159@gmail.com}{naitiksharma6159@gmail.com}
   \;\color{rulegray}|\;\color{black}
@@ -76,29 +72,22 @@
 \end{center}
 \vspace{-4pt}
 
-% ---------- SUMMARY ----------
-\section{Summary}
-\small
-Computer Science \& Engineering undergraduate specializing in \textbf{Python}, \textbf{Data Structures \& Algorithms}, \textbf{Full-Stack Web Development (FastAPI, React, SQL)}, and \textbf{Applied AI (RAG, FAISS, Computer Vision)}. Focused on building reliable, real-world software systems with clean architecture and automated testing.
-\vspace{2pt}
-
 % ---------- EDUCATION ----------
 \section{Education}
 \resumeSubheading
   {Institute of Engineering and Technology (IET), Mohanlal Sukhadia University (MLSU)}{2024 -- 2028 (Expected)}
   {Bachelor of Technology (B.Tech) in Computer Science and Engineering}{}
 \resumeItemListStart
-  \resumeItem{\textbf{Relevant Coursework:} Data Structures \& Algorithms, OOP, Database Management Systems (SQL), Software Engineering.}
+  \resumeItem{\textbf{Relevant Coursework:} Data Structures \& Algorithms, OOP, Database Management Systems (SQL), Operating Systems, Software Engineering.}
 \resumeItemListEnd
 
 % ---------- TECHNICAL SKILLS ----------
 \section{Technical Skills}
 \begin{itemize}[leftmargin=0pt, label={}, itemsep=1pt, topsep=1pt, parsep=0pt]
-  \item \small \textbf{Languages:} Python, C, C++, JavaScript, SQL, HTML/CSS
-  \item \small \textbf{Web \& Backend:} FastAPI, Flask, React, Vite, Tailwind CSS, SQLAlchemy, Alembic, REST APIs, JWT Authentication
-  \item \small \textbf{AI / ML \& Retrieval:} Retrieval-Augmented Generation (RAG), FAISS, scikit-learn, TF-IDF, Gemini AI, Computer Vision
-  \item \small \textbf{Core CS \& Databases:} Data Structures \& Algorithms (Linked Lists, Stacks, Queues, Trees, Graphs, Dijkstra's, Recursion, Sorting/Searching), OOP, SQLite, PostgreSQL, Relational Database Design
-  \item \small \textbf{Developer Tools:} Git, GitHub, GitHub Actions (CI/CD), Docker, Pytest, VS Code
+  \item \small \textbf{Languages:} C++17, Python, C, JavaScript, SQL, Lua, HTML/CSS
+  \item \small \textbf{Systems \& Backend:} FastAPI, Flask, Redis (Lua / \texttt{EVALSHA}), LSM-Trees, WAL, Bloom Filters, SQLAlchemy 2.0, JWT, Prometheus
+  \item \small \textbf{AI / ML \& Retrieval:} FAISS, Okapi BM25, Hybrid RAG \& RRF, Two-Stage Reranking, scikit-learn, TF-IDF, Gemini AI, Computer Vision
+  \item \small \textbf{Frontend, DBs \& DevOps:} React 19, Vite, Tailwind CSS, Leaflet, PostgreSQL, SQLite, Docker, Nginx, GitHub Actions CI, Pytest, CMake
 \end{itemize}
 \vspace{1pt}
 
@@ -108,49 +97,51 @@ Computer Science \& Engineering undergraduate specializing in \textbf{Python}, \
   {CodSoft}{2024}
   {Python Programming Intern}{\href{https://github.com/naitik-cs/CODSOFT}{github.com/naitik-cs/CODSOFT}}
 \resumeItemListStart
-  \resumeItem{Engineered modular Python applications (To-Do List manager, Calculator, Rock-Paper-Scissors) applying structured control flow, input validation, and core data structures.}
-  \resumeItem{Strengthened debugging, algorithmic problem-solving, and clean-code practices through iterative testing across internship deliverables.}
+  \resumeItem{Engineered modular Python applications (To-Do List manager, Calculator, Rock-Paper-Scissors) applying structured control flow, input validation, and core data structures; strengthened debugging and automated testing workflows.}
 \resumeItemListEnd
 
 % ---------- PROJECTS ----------
-\section{Projects}
+\section{Selected Engineering Projects}
 
 \resumeProjectHeading
-  {Knowledge Tracker -- Personalized AI Study Coach \;(\href{https://github.com/naitik-cs/knowledge-tracker}{GitHub})}{React, FastAPI, SQLite, Gemini AI, FAISS, Pytest}{2026}
+  {LSM-KV -- Crash-Safe Storage Engine \;(\href{https://github.com/naitik-cs/Projects/tree/main/lsm-kv}{GitHub})}{C++17, WAL (CRC32), SSTables, Bloom Filters, LRU Cache}{2026}
 \resumeItemListStart
-  \resumeItem{Built a full-stack study platform using \textbf{React}, \textbf{FastAPI}, \textbf{SQLite}, and \textbf{Gemini AI} with user authentication, personalized study profiles, and persistent conversation history.}
-  \resumeItem{Designed an AI-powered \textbf{Socratic Study Coach} that guides learners through targeted follow-up questions rather than directly giving away answers.}
-  \resumeItem{Implemented hybrid \textbf{RAG} combining \textbf{FAISS} vector semantic search over uploaded study PDFs with \textbf{TF-IDF} search across personal notes; wrote automated \textbf{Pytest} suites for API, auth, retention, and recommendation modules.}
+  \resumeItem{Built an embedded \textbf{LSM-Tree} key-value engine from scratch in \textbf{C++17} achieving \textbf{765k writes/s} ($0.79\,\mu$s p50) and \textbf{4.10M warm LRU reads/s}, with CRC32-framed \textbf{WAL crash recovery} resilient to truncated/corrupt tail frames.}
+  \resumeItem{Embedded Kirsch--Mitzenmacher \textbf{Bloom filters} (10 bits/key, 0.77\% FPR) into SSTable trailers, eliminating \textbf{99.30\% of missing-key disk reads} (\textbf{25.57$\times$} speedup to \textbf{5.05M ops/s}); tiered compaction reclaimed \textbf{50.01\% disk space} (28 SSTables merged in 58.1\,ms).}
 \resumeItemListEnd
 
 \resumeProjectHeading
-  {VanDrishti -- AI-Powered Forest Intelligence Platform}{Python, Computer Vision, Graph Algorithms, NASA FIRMS}{2026}
+  {PulseQueue -- Distributed Rate Limiter \& Job Queue \;(\href{https://github.com/naitik-cs/Projects/tree/main/pulsequeue}{GitHub})}{FastAPI, Redis 7 Lua, Prometheus, Docker}{2026}
 \resumeItemListStart
-  \resumeItem{Developed an AI platform for forest site assessment, automated tree analysis, and environmental monitoring.}
-  \resumeItem{Implemented computer-vision tree detection and enumeration on RGB imagery to quantify canopy density.}
-  \resumeItem{Formulated optimal field traversal as a shortest-path graph problem using \textbf{Dijkstra's algorithm}, and integrated \textbf{NASA FIRMS} satellite fire-detection data with satellite-imagery degradation-risk analysis.}
+  \resumeItem{Engineered atomic \textbf{Token Bucket} (\textbf{22.1k req/s}, 0.56\,ms p99) and \textbf{Sliding Window Log} (\textbf{18.2k req/s}) rate limiters in \textbf{Redis Lua} (\texttt{EVALSHA}), verified at \textbf{0 overshoot} (250/250) under 32-thread concurrent stress testing.}
+  \resumeItem{Built a Redis-backed job queue (\textbf{4.05k enqueues/s}) with \texttt{Idempotency-Key} deduplication (\texttt{SET NX}), exponential backoff with jitter, Dead-Letter Queue replay API, and \textbf{Prometheus} \texttt{/metrics} histograms.}
 \resumeItemListEnd
 
 \resumeProjectHeading
-  {Blueprint Library -- Full-Stack Ebook Publishing Platform \;(\href{https://github.com/naitik-cs/Blueprint-Library}{GitHub})}{React 19, FastAPI, SQLAlchemy 2.0, JWT, Docker}{2026}
+  {Knowledge Tracker \& Hybrid RAG Eval Harness \;(\href{https://github.com/naitik-cs/knowledge-tracker}{GitHub})}{FastAPI, React, FAISS, BM25, Gemini AI, Pytest}{2026}
 \resumeItemListStart
-  \resumeItem{Architected a full-stack digital reading platform using \textbf{FastAPI}, \textbf{SQLAlchemy 2.0 / Alembic}, and \textbf{React 19 + Tailwind CSS}, packaged with \textbf{Docker Compose} and \textbf{GitHub Actions} CI.}
-  \resumeItem{Implemented \textbf{JWT} (\texttt{PyJWT}/\texttt{bcrypt}) authentication, role-based access control (\texttt{READER}/\texttt{ADMIN}), a free/premium chapter paywall engine, and an \textbf{Admin CMS} for managing categories, books, and chapters.}
-  \resumeItem{Built cross-device debounced reading-progress synchronization, personal bookmarks, and customizable reader typography/theme controls.}
+  \resumeItem{Built an AI \textbf{Socratic Study Coach} and Ebbinghaus spaced-repetition memory decay engine (\textbf{26/26} passing Pytest tests in GitHub Actions CI) with SQLite persistence and personalized study profiles.}
+  \resumeItem{Engineered a reproducible IR benchmark comparing \textbf{TF-IDF}, \textbf{Okapi BM25}, \textbf{Dense FAISS} (\texttt{IndexFlatIP}), \textbf{Hybrid RRF}, and \textbf{Two-Stage Reranking} across 60 CS passages / 35 queries -- raising Recall@1 to \textbf{0.833} (+4.3\%) and MRR@10 to \textbf{0.947} at 1.60\,ms p95.}
 \resumeItemListEnd
 
 \resumeProjectHeading
-  {Music Player -- Doubly Linked List Web App \;(\href{https://github.com/naitik-cs/Music-Player-using-DLL-doubly-linked-list-DSA-}{GitHub})}{Python, Flask, SQLite, Doubly Linked List}{2025 -- 2026}
+  {OSM Route Engine -- City Road-Network Router \;(\href{https://github.com/naitik-cs/Projects/tree/main/osm-route-engine}{GitHub} $\cdot$ \href{https://naitik-cs.github.io/assets/demos/osm-route-engine/}{Live Demo})}{C++17, Dijkstra, A*, OSM, Leaflet}{2026}
 \resumeItemListStart
-  \resumeItem{Implemented a custom \textbf{Doubly Linked List} playlist engine in Python supporting $O(1)$ play-next, play-previous, repeat, and bidirectional traversal with pointer edge-case handling for empty and single-node playlists.}
-  \resumeItem{Extended the core data structure into a \textbf{Flask + SQLite} REST backend to serve interactive playlist controls.}
+  \resumeItem{Implemented exact \textbf{Dijkstra}, \textbf{Bidirectional Dijkstra}, and \textbf{A*} (admissible Haversine heuristic) in \textbf{C++17} (\texttt{-O3}), verified bit-for-bit identical across 50 randomized O--D pairs.}
+  \resumeItem{Benchmarked on real \textbf{Udaipur OpenStreetMap} roads (5,447 nodes / 12,222 edges: A* runs in \textbf{0.08\,ms} avg with \textbf{3.63$\times$} fewer explored nodes) and a \textbf{102,400-node / 426,822-edge} city graph (6.21\,ms); shipped a live interactive Leaflet visualizer.}
 \resumeItemListEnd
 
-% ---------- ACHIEVEMENTS ----------
+\resumeProjectHeading
+  {Blueprint Library -- Full-Stack Publishing Platform \;(\href{https://github.com/naitik-cs/Blueprint-Library}{GitHub})}{React 19, FastAPI, SQLAlchemy 2.0, JWT, Docker}{2026}
+\resumeItemListStart
+  \resumeItem{Architected a \textbf{26-endpoint} REST backend (\textbf{27/27} tests passing) and \textbf{14-page} React 19 SPA with JWT/\texttt{bcrypt} RBAC paywall, debounced cross-device progress sync, Admin CMS, multi-stage Docker/Nginx containers, and dual-job GitHub Actions CI.}
+\resumeItemListEnd
+
+% ---------- ACHIEVEMENTS & ADDITIONAL PROJECTS ----------
 \section{Achievements \& Problem Solving}
 \resumeItemListStart
-  \resumeItem{\textbf{Data Structures \& Algorithms:} Consistently solve algorithmic challenges on \textbf{LeetCode} and build pointer-based DSA projects including a Doubly Linked List \href{https://github.com/naitik-cs/Projects}{Browser History Management System} and Playlist Engine.}
-  \resumeItem{\textbf{Applied Software \& AI Portfolio:} Designed and shipped end-to-end full-stack, RAG, and computer-vision applications open-sourced at \href{https://github.com/naitik-cs}{github.com/naitik-cs} and showcased at \href{https://naitik-cs.github.io}{naitik-cs.github.io}.}
+  \resumeItem{\textbf{Algorithms \& Applied AI:} Consistent \textbf{LeetCode} DSA practice; also built \textbf{VanDrishti} (RGB computer-vision tree enumeration + NASA FIRMS satellite fire/degradation monitoring) and a Doubly Linked List Flask Music Player (\href{https://naitik-cs.github.io/projects/}{full portfolio at naitik-cs.github.io/projects}).}
+  \resumeItem{\textbf{Automated CI \& Reproducible Benchmarks:} All core C++17 systems, Redis concurrency suites, and RAG evaluation pipelines are verified via automated \textbf{GitHub Actions CI} with reproducible benchmark scripts.}
 \resumeItemListEnd
 
 \end{document}

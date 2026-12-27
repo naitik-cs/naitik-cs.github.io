@@ -1,9 +1,9 @@
 ---
 layout: page
-title: Knowledge Tracker
-description: AI Socratic Study Coach & Ebbinghaus Knowledge Decay Predictor built with React, FastAPI, SQLite, Gemini AI, FAISS RAG, and Pytest (2026).
+title: Knowledge Tracker + RAG Eval Bench
+description: AI Socratic Study Coach, Ebbinghaus Knowledge Decay Predictor & Hybrid RAG Evaluation Harness (BM25, FAISS IndexFlatIP, RRF, Two-Stage Reranker — 0.947 MRR@10 across 60 passages / 35 queries) (2026).
 img: assets/img/projects/knowledge_tracker.jpg
-importance: 1
+importance: 3
 category: AI
 github: https://github.com/naitik-cs/knowledge-tracker
 mermaid:
@@ -13,13 +13,11 @@ mermaid:
 
 <div class="row justify-content-sm-center mb-4">
   <div class="col-sm-12">
-    {% include figure.liquid loading="eager" path="assets/img/projects/knowledge_tracker.jpg" title="Knowledge Tracker — AI Study Coach & Knowledge Decay Predictor" class="img-fluid rounded z-depth-1" %}
+    {% include figure.liquid loading="eager" path="assets/img/projects/knowledge_tracker.jpg" title="Knowledge Tracker — AI Study Coach & Hybrid RAG Evaluation Harness" class="img-fluid rounded z-depth-1" %}
   </div>
 </div>
 
-**Knowledge Tracker** (`2026`) is a full-stack educational intelligence platform that combines **memory-decay modeling**, **hybrid Retrieval-Augmented Generation (RAG)**, and a **Socratic AI Study Coach** to help students retain complex material long-term instead of cramming passively.
-
-> **Core Idea:** Students rarely fail because they never understood a topic — they fail because they revise at the wrong time and get handed answers instead of reasoning through them. Knowledge Tracker quantifies forgetting risk per topic and guides active recall through targeted questioning.
+**Knowledge Tracker** (`2026`) is a full-stack educational intelligence platform combining **Ebbinghaus memory-decay modeling**, a **Socratic AI Study Coach (Gemini AI)**, and a reproducible **Hybrid RAG Evaluation & Retrieval Benchmark Harness** comparing **TF-IDF**, **Okapi BM25**, **Dense FAISS (`IndexFlatIP`)**, **Reciprocal Rank Fusion (RRF)**, and **Two-Stage Reranking**.
 
 ---
 
@@ -30,83 +28,64 @@ flowchart LR
     UI["React + Vite SPA (Study Dashboard & Chat)"] --> API["FastAPI REST Layer (/api/auth, /retention, /risk, /recommendations)"]
     API --> DB[("SQLite Database (Users, Study Profiles, History)")]
     API --> ENG["Analytics Engine (Ebbinghaus Decay + Risk + Ranking)"]
-    API --> RAG["Hybrid Retrieval Layer (FAISS PDFs + TF-IDF Notes)"]
+    API --> RAG["Hybrid RAG Pipeline (Okapi BM25 + FAISS IndexFlatIP -> RRF -> Reranker)"]
     RAG --> AI["Gemini AI (Socratic Study Coach)"]
+    RAG --> EVAL["IR Eval Harness (Recall@k, MRR@10, NDCG@10, Chunk Ablation)"]
     AI --> UI
 ```
 
 ---
 
-## Key Engineering Highlights
+## Hybrid RAG Evaluation & Retrieval Benchmarks (`backend/rag_eval/`)
 
-### 1. Ebbinghaus Memory Decay & Risk Engine
-Implemented an analytical retention model (`backend/analytics/retention.py`, `risk_engine.py`, `recommendation.py`) that simulates exponential memory decay over elapsed days and ranks topics by urgency:
+Benchmarked across **60 Computer Science & AI study passages** and **35 labeled queries** (exact terminology, zero-jargon paraphrases, and multi-concept synthesis) using real **FAISS `IndexFlatIP`** cosine indexing:
+
+| Retriever Pipeline | Recall@1 | Recall@5 | Paraphrase R@5 | MRR@10 | NDCG@10 | MAP@10 | p95 Latency |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| TF-IDF Baseline | 0.7905 | 0.9286 | 0.8333 | 0.9286 | 0.9167 | 0.8974 | 0.33 ms |
+| Okapi BM25 ($k_1=1.5, b=0.75$) | 0.8048 | 0.9429 | 0.8667 | 0.9255 | 0.9237 | 0.9054 | **0.05 ms** |
+| Dense FAISS (`IndexFlatIP`) | 0.8048 | **0.9571** | **0.9000** | 0.9417 | **0.9497** | 0.9278 | 0.82 ms |
+| Hybrid RRF (BM25 + FAISS) | 0.8048 | 0.9429 | 0.8667 | 0.9333 | 0.9385 | 0.9223 | 0.88 ms |
+| **Hybrid RRF + Two-Stage Reranker** | **0.8333** | 0.9429 | 0.8667 | **0.9469** | 0.9483 | **0.9358** | 1.60 ms |
+
+### Chunk-Size Ablation Study (Hybrid RRF)
+
+| Chunk Size / Overlap | Total Chunks | Recall@5 | MRR@10 | NDCG@10 | Observation |
+| :--- | ---: | ---: | ---: | ---: | :--- |
+| `128 chars / 24` | 120 | 0.9429 | 0.9064 | 0.9221 | Over-fragmenting mid-concept lowers top-1 rank quality |
+| **`256 chars / 48`** | 60 | **0.9429** | **0.9333** | **0.9385** | Best balance of semantic context preservation and rank quality |
+| `512 chars / 64` | 60 | 0.9429 | 0.9333 | 0.9385 | Stable plateau for concise study notes |
+
+<div class="row justify-content-sm-center my-4">
+  <div class="col-sm-12">
+    {% include figure.liquid path="assets/img/projects/rag_eval_benchmark.png" title="Knowledge Tracker Hybrid RAG Retrieval & Latency Benchmark" class="img-fluid rounded z-depth-1" %}
+  </div>
+</div>
+
+---
+
+## Ebbinghaus Memory Decay & Risk Engine
+
+Implemented in `backend/analytics/retention.py`, `risk_engine.py`, and `recommendation.py` — verified by **26 / 26 passing Pytest tests** (`test_api`, `test_auth`, `test_retention`, `test_risk`, `test_recommendation`, `test_rag_eval`):
 
 $$
 R = \operatorname{clamp}_{[10,100]}\!\left(\text{BaseScore} \times r_{\text{daily}}^{\Delta t}\right), \qquad \text{ForgetRisk} = 100 - R
 $$
 
-- **Weighted Base Score:** Combines quiz performance ($60\%$ weight) with self-reported confidence ($40\%$ weight).
-- **Spaced-Repetition Damping:** Difficulty-adjusted base retention rates (`Easy: 0.95`, `Medium: 0.90`, `Hard: 0.85`) improve asymptotically with each completed revision via $r_{\text{daily}} = r_{\text{base}} + (1 - r_{\text{base}})\!\left(1 - \frac{1}{1 + 0.5 n}\right)$.
-- **Risk Classification & Priority Ranking:** Automatically flags topics as **High** ($\ge 60$), **Medium** ($\ge 30$), or **Low** risk and sorts revision queues in descending priority order.
-
-### 2. Socratic AI Study Coach & Hybrid RAG
-- **Socratic Guidance:** Prompted **Gemini AI** to scaffold understanding through follow-up questions rather than immediately revealing final solutions.
-- **Hybrid Retrieval:** Combined **FAISS** dense vector semantic search across uploaded study PDFs with **TF-IDF** lexical retrieval over personal study notes for fast, grounded context injection.
-- **Personalized Continuity:** Persists user authentication, study profiles, and multi-turn conversation history in **SQLite**.
-
-### 3. Modular FastAPI Backend & Automated Pytest Suite
-Organized cleanly into `backend/api/routes/`, `backend/analytics/`, `backend/database/`, `backend/services/`, and `backend/tests/`:
-
-| API Endpoint Group | Responsibility |
-| :--- | :--- |
-| `/api/auth` | User registration, login, and authenticated study profile context (`auth_service.py`) |
-| `/api/retention` | Ebbinghaus retention percentage estimation from quiz score, confidence, difficulty, and revisions |
-| `/api/risk` | Forget-risk scoring (`0–100`) and threshold classification (`Low` / `Medium` / `High`) |
-| `/api/recommendations` | Multi-topic priority sorting for daily revision schedules |
-| `/api/health` | Service readiness and diagnostics check |
-
-Automated **Pytest** coverage spans 5 dedicated test modules: `test_api.py`, `test_auth.py`, `test_retention.py`, `test_recommendation.py`, and `test_risk.py`.
-
----
-
-## Code Spotlight: Spaced-Repetition Decay Model
-
-Excerpt from `backend/analytics/retention.py`:
-
 ```python
-def calculate_retention(
-    quiz_score: float,
-    confidence: int,
-    revision_count: int,
-    difficulty: str = "Medium",
-    days_since_last_study: int = 0,
-) -> int:
+def calculate_retention(quiz_score, confidence, revision_count, difficulty="Medium", days_since_last_study=0):
     base_score = min(100.0, max(10.0, float(quiz_score or 0) * 0.6 + float(confidence or 0) * 8))
     base_rate = {"Easy": 0.95, "Hard": 0.85}.get(str(difficulty).capitalize(), 0.90)
-
     rev_count = max(0, int(revision_count or 0))
-    revision_factor = 1.0 - (1.0 / (1.0 + rev_count * 0.5))
-    daily_retention_rate = base_rate + (1.0 - base_rate) * revision_factor
-
-    retention = base_score * (daily_retention_rate ** max(0, int(days_since_last_study or 0)))
-    return min(100, max(10, round(retention)))
+    daily_retention_rate = base_rate + (1.0 - base_rate) * (1.0 - 1.0 / (1.0 + rev_count * 0.5))
+    return min(100, max(10, round(base_score * (daily_retention_rate ** max(0, int(days_since_last_study or 0))))))
 ```
 
 ---
 
-## Technology Stack
+## Technology Stack & Repository
 
-| Layer | Technologies |
-| :--- | :--- |
-| **Frontend** | React, Vite, React Router, Custom CSS, Context & Hooks |
-| **Backend API** | Python, FastAPI, Uvicorn, Pydantic v2, HTTPX |
-| **AI & Retrieval** | Gemini AI, FAISS (Vector Search), TF-IDF, RAG |
-| **Persistence & Testing** | SQLite, Pytest (`test_api`, `test_auth`, `test_retention`, `test_risk`, `test_recommendation`) |
-
----
-
-## Repository
+`Python` · `FastAPI` · `React` · `SQLite` · `Gemini AI` · `FAISS` · `Okapi BM25` · `Reciprocal Rank Fusion` · `scikit-learn` · `Pytest` · `GitHub Actions CI`
 
 <div class="repositories d-flex flex-wrap flex-md-row flex-column justify-content-start align-items-center mt-3">
   {% include repository/repo.liquid repository="naitik-cs/knowledge-tracker" %}

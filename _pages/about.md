@@ -29,16 +29,14 @@ latest_posts:
   limit: 3
 ---
 
-I am a Computer Science and Engineering undergraduate at the **Institute of Engineering and Technology (IET), Mohanlal Sukhadia University (MLSU)** (Class of 2028) specializing in **Python**, **Data Structures & Algorithms**, **Full-Stack Web Development (FastAPI, React, SQL)**, and **Applied AI (RAG, FAISS, Computer Vision)**.
+I am a Computer Science and Engineering undergraduate at the **Institute of Engineering and Technology (IET), Mohanlal Sukhadia University (MLSU)** (Class of 2028) focused on **Systems Engineering (C++17)**, **Distributed Backends (FastAPI, Redis, Docker)**, **Data Structures & Algorithms**, and **Applied AI / Information Retrieval (FAISS, BM25, RAG)**.
 
-I enjoy solving algorithmic challenges and building reliable, real-world software systems — including [**Knowledge Tracker**](/projects/1_knowledge_tracker/) (a RAG-powered Socratic AI study coach), [**VanDrishti**](/projects/2_vandrishti/) (a computer-vision and satellite-imagery forest intelligence platform), and [**Blueprint Library**](/projects/5_blueprint_library/) (a containerized FastAPI + React 19 ebook publishing platform with JWT auth and an Admin CMS). Previously, I worked as a **Python Programming Intern at CodSoft** (2024), delivering modular Python applications focused on structured design, clean code, and debugging.
+I love building benchmark-driven, real-world software systems from first principles:
 
-### Core Focus Areas
+- [**LSM-KV**](/projects/7_lsm_kv/) — Crash-safe **C++17 LSM-Tree storage engine** (`765k writes/s`, CRC32 WAL crash recovery, Bloom filters eliminating **99.3% disk reads / 25.6× speedup**, LRU cache, and SSTable compaction).
+- [**PulseQueue**](/projects/8_pulsequeue/) — Distributed **FastAPI + Redis Lua** rate limiter (**22.1k req/s**, **0 overshoot** across 32 concurrent threads) and fault-tolerant idempotent job queue with exponential backoff, DLQ replay, and Prometheus metrics.
+- [**OSM Route Engine**](/projects/9_osm_route_engine/) — **C++17** road-network shortest-path engine (Dijkstra, Bidirectional Dijkstra, A\* Haversine) benchmarked on **real Udaipur OpenStreetMap roads** (`0.08 ms`, **3.63× fewer explored nodes**) and a **102K-node city graph**, complete with a [**live interactive map demo**](/assets/demos/osm-route-engine/).
+- [**Knowledge Tracker + RAG Eval**](/projects/1_knowledge_tracker/) — AI Socratic study coach, Ebbinghaus decay predictor, and **Hybrid RAG Evaluation Harness** (BM25 + FAISS `IndexFlatIP` + RRF + Reranker achieving **0.947 MRR@10** across 60 CS passages / 35 queries).
+- [**Blueprint Library**](/projects/5_blueprint_library/) — Production-ready **FastAPI + React 19** digital publishing platform (26 REST endpoints, 27/27 tests, JWT RBAC paywall, Admin CMS, Docker & CI).
 
-- **Languages:** Python, C, C++, JavaScript, SQL, HTML/CSS
-- **Web & Backend:** FastAPI, Flask, React, Vite, Tailwind CSS, SQLAlchemy, Alembic, REST APIs, JWT Authentication
-- **AI / ML & Retrieval:** Retrieval-Augmented Generation (RAG), FAISS semantic search, scikit-learn, TF-IDF, Gemini AI, Computer Vision
-- **Core CS & Databases:** Data Structures & Algorithms (Linked Lists, Stacks, Queues, Trees, Graphs, Dijkstra's), OOP, SQLite, PostgreSQL, Relational Database Design
-- **Developer Tools:** Git, GitHub, GitHub Actions (CI/CD), Docker, Pytest, VS Code
-
-Explore my [Projects](/projects/), browse my [GitHub Repositories](/repositories/), or view and download my full [CV / Resume](/cv/).
+Previously, I worked as a **Python Programming Intern at CodSoft** (2024). Explore all 9 projects on my [Projects](/projects/) page, inspect my [GitHub Repositories](/repositories/), or view and download my full [CV / Resume](/cv/).
