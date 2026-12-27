@@ -2,12 +2,19 @@
 layout: page
 title: projects
 permalink: /projects/
-description: Full-stack, AI-powered, and core data-structures projects.
+description: Engineering deep dives across Applied AI, Full-Stack Web Systems, and Data Structures & Algorithms — complete with architecture diagrams, technical breakdowns, and source code.
 nav: true
 nav_order: 1
 display_categories: [AI, Full-Stack, DSA]
 horizontal: false
 ---
+
+<p class="mb-4">
+  Jump to section:
+  {% for category in page.display_categories %}
+    <a href="#{{ category }}" class="badge rounded-pill font-weight-normal mr-2 px-3 py-2" style="background-color: var(--global-theme-color); color: #fff; text-decoration: none;">{{ category }}</a>
+  {% endfor %}
+</p>
 
 <!-- pages/projects.md -->
 <div class="projects">
