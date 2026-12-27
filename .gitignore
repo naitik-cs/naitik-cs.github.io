@@ -20,5 +20,6 @@ vendor
 __pycache__/
 *.pyc
 
-# Raw source resume (served from assets/pdf/Naitik_Sharma_Resume.pdf)
+# Raw source files (served from assets/)
 nanu_resume.pdf
+1781104047416.jpeg

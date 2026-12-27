@@ -232,6 +232,7 @@ exclude:
   - LICENSE
   - lighthouse_results/
   - nanu_resume.pdf
+  - 1781104047416.jpeg
   - package.json
   - package-lock.json
   - _pages/about_einstein.md

@@ -6,8 +6,8 @@ subtitle: B.Tech Computer Science &amp; Engineering &middot; Institute of Engine
 
 profile:
   align: right
-  # image: prof_pic.jpg # Add your photo to assets/img/prof_pic.jpg and uncomment this line
-  image_circular: false
+  image: naitik_profile.jpg
+  image_circular: true
   more_info: >
     <p><strong>IET, MLSU</strong> (2024 &ndash; 2028)</p>
     <p><a href="mailto:naitiksharma6159@gmail.com">naitiksharma6159@gmail.com</a></p>
