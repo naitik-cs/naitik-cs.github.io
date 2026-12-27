@@ -1,10 +1,9 @@
 ---
 layout: page
 title: PulseQueue — Distributed Rate Limiter & Job Queue
-description: FastAPI + Redis Lua (EVALSHA) microservice hitting 22.1k req/s Token Bucket & 18.2k req/s Sliding Window with 0 concurrency overshoot, idempotent jobs, exponential backoff, DLQ replay & Prometheus metrics (2026).
+description: FastAPI + Redis 7 Lua microservice achieving 25.7k req/s direct Redis Lua (0 overshoot / 32 threads), 568 req/s end-to-end FastAPI HTTP, atomic idempotent job enqueue (10.5k jobs/s), visibility-timeout leases, and Prometheus metrics.
 img: assets/img/projects/pulsequeue.jpg
 importance: 2
-category: Systems
 github: https://github.com/naitik-cs/Projects/tree/main/pulsequeue
 mermaid:
   enabled: true
@@ -17,7 +16,7 @@ mermaid:
   </div>
 </div>
 
-**PulseQueue** (`2026`) is a production-pattern distributed backend service built with **FastAPI**, **Redis 7 Lua scripts**, **Prometheus**, and **Docker Compose**. It solves two classic high-scale infrastructure challenges: **race-free distributed traffic throttling** across stateless API replicas and **fault-tolerant, idempotent background task execution**.
+**PulseQueue** is a distributed rate-limiting and fault-tolerant background job-processing service built with **FastAPI**, **Redis 7 Lua scripts (`EVALSHA`)**, **Prometheus**, and **Docker Compose**. Every state transition — token refill, sliding-window pruning, idempotent enqueue, visibility-leased dequeue, and delayed retry promotion — executes atomically inside Redis Lua to eliminate multi-replica race conditions and clock-skew drift.
 
 ---
 
@@ -25,43 +24,55 @@ mermaid:
 
 ```mermaid
 flowchart LR
-    CLIENTS["API Clients (Idempotency-Key + Traffic)"] --> API["FastAPI Replicas (/ratelimit/check, /jobs, /metrics)"]
-    API -->|"Atomic EVALSHA"| LUA["Redis 7 Lua Scripts (Token Bucket & Sliding Window)"]
-    API -->|"SET NX Dedup + RPUSH"| READY["Redis Ready Queue (pq:jobs:ready)"]
-    READY --> WORKER["Worker Pool (app/worker.py)"]
-    WORKER -->|"Failure < max_retries"| DELAY["Delayed Retry ZSET (Exponential Backoff + Jitter)"]
-    DELAY -->|"Due jobs promoted"| READY
+    CLIENTS["API Clients (Idempotency-Key + Traffic)"] --> API["FastAPI Service (/ratelimit/check, /jobs, /metrics)"]
+    API -->|"Atomic EVALSHA + Redis TIME"| LUA["Redis 7 Lua Limiters (Token Bucket & Sliding Window)"]
+    API -->|"enqueue_job.lua (SET NX + SET + RPUSH)"| READY["Ready Queue (pq:jobs:ready)"]
+    READY -->|"dequeue_job.lua (Lease Deadline)"| PROC["Active Processing ZSET (Visibility Timeout)"]
+    PROC --> WORKER["Worker Loop (app/worker.py) + Stale Lease Reaper"]
+    WORKER -->|"Failure < max_retries"| DELAY["Delayed Retry ZSET (Backoff + Jitter)"]
+    DELAY -->|"promote_retries.lua"| READY
     WORKER -->|"Retries exhausted"| DLQ["Dead-Letter Queue (pq:jobs:dlq) + /dlq/replay"]
     API --> PROM["Prometheus (/metrics Counters & Histograms)"]
 ```
 
 ---
 
-## Measured Benchmarks (Live Redis 7, Multi-Threaded Load Test)
+## Measured Benchmarks (Live Redis 7)
 
-Tested against a live `redis:7-alpine` instance via `benchmarks/load_bench.py` and verified under 32-thread race-condition stress tests:
+Direct Redis Lua client benchmarks are reported separately from full FastAPI HTTP endpoint throughput so application-layer serialization overhead is completely transparent (`benchmarks/load_bench.py`):
 
-| Benchmark | Peak Throughput | p50 Latency | p99 Latency | Reliability / Accuracy |
+<div class="table-wrap" markdown="1">
+
+| Benchmark Layer | Throughput | p50 Latency | p99 Latency | Scope & Verification |
 | :--- | ---: | ---: | ---: | :--- |
-| **Atomic Token Bucket (4 workers)** | **22,130 req/s** | 0.150 ms | 0.561 ms | **0 overshoot** (`250 / 250` across 32 threads) |
-| **Atomic Sliding Window Log (16 workers)** | **18,245 req/s** | 0.695 ms | 2.687 ms | **0 overshoot** (`250 / 250` across 32 threads) |
-| **Idempotent Job Enqueue (3,000 jobs)** | **4,050 jobs/s** | 0.233 ms | 0.509 ms | 100% deduplicated via atomic `SET NX` |
-| **End-to-End Job Processing (3,000 jobs)** | **2,016 jobs/s** | 0.470 ms | 0.893 ms | Exponential backoff + DLQ replay verified |
+| **Direct Redis Lua — Token Bucket (16 threads)** | **25,685 req/s** | 0.479 ms | 2.242 ms | `23,047 req/s` (`0.538 ms` p99) at 4 threads; **0 overshoot** (`250 / 250`, 32 threads) |
+| **Direct Redis Lua — Sliding Window (16 threads)** | **23,091 req/s** | 0.514 ms | 2.467 ms | `17,939 req/s` (`0.719 ms` p99) at 4 threads; **0 overshoot** (`250 / 250`, 32 threads) |
+| **Full FastAPI HTTP (`POST /api/v1/ratelimit/check`)** | **568 req/s** | 1.651 ms | 3.284 ms | Single-client in-process ASGI `TestClient` + Pydantic + Redis Lua + Prometheus |
+| **Atomic Lua Idempotent Enqueue (3,000 jobs)** | **10,535 jobs/s** | 0.089 ms | 0.179 ms | Single-round-trip `enqueue_job.lua` (`SET NX` + `SET` + `RPUSH`) |
+| **Worker Job Processing (3,000 jobs, 1 worker)** | **1,807 jobs/s** | 0.543 ms | 0.898 ms | Single-threaded loop, no-op handler, `dequeue_job.lua` + `ack` |
+
+</div>
 
 <div class="row justify-content-sm-center my-4">
   <div class="col-sm-12">
-    {% include figure.liquid path="assets/img/projects/pulsequeue_benchmark.png" title="PulseQueue Concurrency Throughput & Latency Benchmarks" class="img-fluid rounded z-depth-1" %}
+    {% include figure.liquid path="assets/img/projects/pulsequeue_benchmark.png" title="PulseQueue Direct Redis Lua Scaling & Full FastAPI HTTP Latency" class="img-fluid rounded z-depth-1" %}
   </div>
 </div>
 
 ---
 
-## Core Engineering Patterns
+## Reliability Guarantees & Concurrency Fixes
 
-1. **Zero-Overshoot Atomic Lua Throttling (`lua/token_bucket.lua`, `lua/sliding_window.lua`):** Read-modify-write checks execute inside single-threaded Redis Lua via `EVALSHA`, eliminating TOCTOU race conditions when dozens of workers hit the same hot client key simultaneously (`test_zero_overshoot_under_concurrency`).
-2. **Idempotent Job Ingestion (`app/queue.py`):** Honors client `Idempotency-Key` headers backed by atomic `SET ... NX EX` keys so network retries never enqueue duplicate work.
-3. **Exponential Backoff with Jitter & DLQ Replay:** Failed tasks are scheduled into a Redis Sorted Set (`ZADD`) with $\text{base} \times 2^{\text{attempt}-1} + \text{jitter}$ delay; tasks exhausting `max_retries` move to `pq:jobs:dlq` and can be inspected and replayed via `POST /api/v1/dlq/replay`.
-4. **Prometheus Observability (`app/metrics.py`):** Exposes `/metrics` with `pulsequeue_rate_limit_decisions_total`, `pulsequeue_rate_limit_latency_seconds`, `pulsequeue_jobs_enqueued_total`, and `pulsequeue_dlq_replayed_total`.
+1. **Server-Time Atomic Throttling (`lua/token_bucket.lua`, `lua/sliding_window.lua`):** Both scripts default to Redis `TIME` with monotonic timestamp guards so NTP clock skew across stateless API replicas cannot grant free tokens or corrupt rolling windows (`test_zero_overshoot_under_concurrency`).
+2. **Single-RTT Atomic Idempotent Enqueue (`lua/enqueue_job.lua`):** Combines `SET ... NX EX`, job JSON payload `SET`, and `RPUSH` into one Lua call — eliminating both the concurrent check-then-enqueue race (`test_concurrent_idempotency_and_visibility_timeout_reaper`) and two extra Redis network round trips (raising enqueue throughput from 4.05k to **10.5k jobs/s**).
+3. **Crash-Resilient Visibility Leases (`lua/dequeue_job.lua`, `lua/promote_retries.lua`):** Dequeuing atomically leases a job into `pq:jobs:processing` with an expiration score; if a worker dies before `ack()`, `reclaim_stale_processing()` returns expired leases to `ready` while `promote_retries.lua` promotes due retries atomically without double-delivery.
+4. **Prometheus Observability (`app/metrics.py`):** Exposes `/metrics` counters and latency histograms (`pulsequeue_rate_limit_decisions_total`, `pulsequeue_rate_limit_latency_seconds`, `pulsequeue_jobs_enqueued_total`, `pulsequeue_dlq_replayed_total`).
+
+## Known Limitations & Production Trade-Offs
+
+- **Client-Side GIL & Single-Process Scaling:** Notice the minor throughput dip at 8 Python client threads (`20.7k` vs `23.0k` at 4 threads) before recovering at 16 threads — driven by CPython GIL scheduling contention across threads sharing one process; horizontal scaling uses multiple Uvicorn worker processes (`--workers N`).
+- **Lease Fencing & Poison-Pill Reclaim:** `reclaim_stale_processing()` currently re-enqueues expired leases without checking `attempts >= max_retries` (so a poison-pill job that crashes the worker process can loop indefinitely), and `ack()` does not validate a monotonic lease fencing token against a stalled worker waking up late — both are straightforward next hardening steps in Lua.
+- **Redis Persistence vs. Durability:** Default in-memory Redis relies on AOF (`appendfsync everysec`) for crash survival; strictly durable financial queues would pair Redis hot-path dispatch with transactional Postgres outbox storage.
 
 ---
 

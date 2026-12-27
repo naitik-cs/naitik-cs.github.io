@@ -4,9 +4,6 @@ github_users:
 repo_description_lines_max: 2
 
 github_repos:
-  - naitik-cs/knowledge-tracker
-  - naitik-cs/Music-Player-using-DLL-doubly-linked-list-DSA-
-  - naitik-cs/CODSOFT
-  - naitik-cs/Blueprint-Library
-  - naitik-cs/Hotel-Management-System
   - naitik-cs/Projects
+  - naitik-cs/knowledge-tracker
+  - naitik-cs/Blueprint-Library

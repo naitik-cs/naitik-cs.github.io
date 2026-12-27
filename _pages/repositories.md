@@ -1,10 +1,10 @@
 ---
 layout: page
 permalink: /repositories/
-title: repositories
+title: Repositories
 description: GitHub profile and public repositories.
-nav: true
-nav_order: 2
+nav: false
+nav_order: 4
 ---
 
 {% if site.data.repositories.github_users %}

@@ -7,15 +7,14 @@ first_name: Naitik
 middle_name:
 last_name: Sharma
 contact_note: >
-  Feel free to reach out via email or connect with me on GitHub.
+  Open to Summer 2027 SWE Internships &middot; Based in Udaipur, India (open to relocation).
 description: > # the ">" symbol means to ignore newlines until "footer_text:"
-  Personal website and portfolio of Naitik Sharma — Computer Science & Engineering student at IET, MLSU focused on Python, Data Structures & Algorithms, Databases, and AI-powered applications.
+  Portfolio of Naitik Sharma — B.Tech CSE undergraduate (Class of 2028) building C++17 storage & routing engines, Redis Lua distributed backends, FAISS IR evaluation benchmarks, and full-stack systems.
 footer_text: >
-  Powered by <a href="https://jekyllrb.com/" target="_blank">Jekyll</a> with <a href="https://github.com/alshedivat/al-folio">al-folio</a> theme.
-  Hosted by <a href="https://pages.github.com/" target="_blank">GitHub Pages</a>.
-keywords: Naitik Sharma, portfolio, computer science, python, data structures, algorithms, AI, software development, IET MLSU # add your own keywords or leave empty
+  Built with <a href="https://jekyllrb.com/" target="_blank">Jekyll</a> &amp; <a href="https://github.com/alshedivat/al-folio" target="_blank">al-folio</a>.
+keywords: Naitik Sharma, software engineering intern, C++17, systems engineering, LSM-Tree, Redis Lua, FastAPI, FAISS, BM25, Dijkstra, A*, portfolio
 lang: en # the language of your site (for example: en, fr, cn, ru, etc.)
-icon: 💻 # the emoji used as the favicon (alternatively, provide image name in /assets/img/)
+icon: favicon.svg # crisp NS monogram SVG favicon in /assets/img/
 apple_touch_icon: # image name in /assets/img/ (or a rooted path / absolute URL) used for iOS home-screen bookmarks; needs a real 180x180 PNG, since Safari ignores the emoji favicon above. Left empty, iOS falls back to a screenshot of the page.
 
 url: https://naitik-cs.github.io # the base hostname & protocol for your site
@@ -95,11 +94,11 @@ al_folio:
 # -----------------------------------------------------------------------------
 
 navbar_fixed: true
-footer_fixed: true
-search_enabled: true
-socials_in_search: true
-posts_in_search: true
-bib_search: true
+footer_fixed: false
+search_enabled: false
+socials_in_search: false
+posts_in_search: false
+bib_search: false
 
 # Dimensions
 max_width: 930px
@@ -109,9 +108,9 @@ max_width: 930px
 # -----------------------------------------------------------------------------
 # Display links to the page with a preview object on social media.
 # see https://schema.org/docs/faq.html for more information
-serve_og_meta: false # Include Open Graph meta tags in the HTML head
-serve_schema_org: false # Include Schema.org in the HTML head
-og_image: # The site-wide (default for all links) Open Graph preview image
+serve_og_meta: true # Include Open Graph meta tags in the HTML head
+serve_schema_org: true # Include Schema.org in the HTML head
+og_image: /assets/img/naitik_profile.jpg # The site-wide (default for all links) Open Graph preview image
 
 # -----------------------------------------------------------------------------
 # Analytics and search engine verification
@@ -471,7 +470,7 @@ enable_math: true # enables math typesetting (uses MathJax)
 enable_tooltips: false # enables automatic tooltip links generated for each section titles on pages and posts
 enable_darkmode: true # enables switching between light/dark modes
 enable_navbar_social: false # enables displaying social links in the navbar on the about page
-enable_project_categories: true # enables categorization of projects into multiple categories
+enable_project_categories: false # unified 2-column flagship project showcase without fragmented 1-item sections
 enable_medium_zoom: true # enables image zoom feature (as on medium.com)
 enable_progressbar: true # enables a horizontal progress bar linked to the vertical scroll position
 enable_video_embedding: false # enables video embedding for bibtex entries. If false, the button opens the video link in a new window.
@@ -537,7 +536,7 @@ third_party_libraries:
     version: "5.5.0"
   google_fonts:
     url:
-      fonts: "https://fonts.googleapis.com/css?family=Roboto:300,400,500,700|Roboto+Slab:100,300,400,500,700|Material+Icons&display=swap"
+      fonts: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
   highlightjs:
     integrity:
       css:

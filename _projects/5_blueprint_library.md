@@ -1,10 +1,9 @@
 ---
 layout: page
 title: Blueprint Library
-description: Production-ready full-stack digital publishing & ebook platform — 26 FastAPI endpoints, React 19 + Tailwind CSS 4 SPA, JWT RBAC paywall, Admin CMS, 27/27 tests, Docker & GitHub Actions CI (2026).
+description: Full-stack digital publishing & ebook platform — 26 FastAPI endpoints, React 19 SPA, JWT & bcrypt RBAC paywall, Admin CMS, 27/27 tests, multi-stage Docker & dual-job GitHub Actions CI.
 img: assets/img/projects/blueprint_library.jpg
-importance: 3
-category: Full-Stack
+importance: 5
 github: https://github.com/naitik-cs/Blueprint-Library
 mermaid:
   enabled: true
@@ -17,19 +16,23 @@ mermaid:
   </div>
 </div>
 
-**Blueprint Library** (`2026`) is a production-grade digital publishing and ebook reading platform engineered end-to-end with **FastAPI**, **SQLAlchemy 2.0**, **React 19**, **Tailwind CSS 4**, **Docker**, and **GitHub Actions CI**. It delivers a distraction-free reading experience backed by granular role-based access control, cross-device progress sync, and an Admin CMS.
+**Blueprint Library** is a full-stack digital publishing and ebook reading platform engineered with **FastAPI**, **SQLAlchemy 2.0**, **React 19**, **Tailwind CSS 4**, **Docker**, and **GitHub Actions CI**. It delivers a clean reading interface backed by role-based access control, debounced cross-device progress sync, and an Admin CMS.
 
 ---
 
 ## Engineering At a Glance
 
+<div class="table-wrap" markdown="1">
+
 | Metric / Subsystem | Verified Implementation |
 | :--- | :--- |
 | **Backend API Surface** | **26 RESTful endpoints** (FastAPI + Pydantic v2 + OpenAPI) across 6 domain routers |
-| **Automated Verification** | **27 / 27** backend unit & integration tests passing (`100%`) |
-| **Frontend Build** | **14 React 19 pages** with `React.lazy()` code splitting — **2,360 modules** bundled in **1.91s** |
-| **Security Model** | **JWT (`PyJWT`, `HS256`)** + 72-byte salted **`bcrypt`** hashing + `READER`/`ADMIN` RBAC |
-| **Container & CI/CD** | Multi-stage Docker builds (`python:3.11-slim`, `node:20-alpine` → `nginx:alpine`), Docker Compose, GitHub Actions CI, Render + Vercel deployment configs |
+| **Automated Verification** | **27 / 27** backend unit & integration tests passing in GitHub Actions CI |
+| **Frontend Architecture** | **14 lazy-loaded React 19 pages** (`React.lazy()` code splitting, Zod + React Hook Form) |
+| **Security Model** | **JWT (`PyJWT`, `HS256`)** + **`bcrypt` password hashing** (128-bit salt, 72-byte input guard) + `READER`/`ADMIN` RBAC |
+| **Persistence & DevOps** | SQLAlchemy 2.0 + Alembic migrations (SQLite dev / PostgreSQL 16 prod), multi-stage Docker (`python:3.11-slim`, `node:20-alpine` → `nginx:alpine`), dual-job CI |
+
+</div>
 
 ---
 
@@ -67,37 +70,24 @@ flowchart TD
 
 ## Deep-Dive Features
 
-### 1. Distraction-Free Interactive Reader & Progress Sync
-- **Typography Engine:** Instant switching across `Sans-Serif`, `Serif`, and `Monospace` fonts, dynamic font scaling (`14px`–`28px`), and reading column width presets (`Narrow`, `Standard`, `Wide`).
-- **Tri-Theme Support:** Live switching between **Dark**, **Light**, and **Warm Sepia** reading modes with a sticky real-time completion progress bar.
-- **Debounced Auto-Sync:** Background `1.5s` debounced scroll-position synchronization saves exact percentage progress to the backend without flooding API requests, powering a one-click **Continue Reading** dashboard.
+### 1. Distraction-Free Reader & Progress Sync
+- **Reading Customization:** Instant switching across `Sans-Serif`, `Serif`, and `Monospace` fonts, dynamic font scaling (`14px`–`28px`), reading column presets (`Narrow`, `Standard`, `Wide`), and **Dark / Light / Warm Sepia** modes.
+- **Debounced Auto-Sync:** Background `1.5s` debounced scroll-position synchronization persists exact reading percentage without flooding API requests, driving a **Continue Reading** dashboard.
 - **Personal Bookmarks & Notes:** Idempotent bookmark creation, listing, and deletion with chapter highlight metadata.
 
-### 2. Granular Access Control & Paywall Engine
-- **Guest Sampling:** Unauthenticated visitors browse the entire catalog and read introductory free chapters seamlessly.
-- **Premium Paywall Enforcement:** Non-free chapters enforce backend + frontend JWT paywall locks (`401`/`403` protection).
-- **Admin CMS Panel:** Dedicated `ADMIN`-only dashboard (`403 Forbidden` for standard `READER` roles) with real-time catalog metrics, Category CRUD, book publishing & featured toggles, and a Markdown/rich chapter editor.
+### 2. Access Control & Admin CMS
+- **Guest Sampling & Paywall:** Unauthenticated visitors browse the catalog and sample introductory free chapters; paid chapters enforce backend + frontend JWT paywall locks (`401`/`403`).
+- **Admin CMS Panel:** `ADMIN`-only dashboard (`403 Forbidden` for standard `READER` roles) with catalog metrics, Category CRUD, publishing & featured toggles, and a Markdown chapter editor.
 
-### 3. Multi-Stage Docker & Dual-Job CI Pipeline
-- **Backend Container:** `python:3.11-slim` with non-root execution, Uvicorn/Gunicorn runtime, and `/health` check probes.
-- **Frontend Container:** Multi-stage `node:20-alpine` build copied into `nginx:alpine` with Gzip compression and SPA fallback rewrites.
-- **GitHub Actions (`.github/workflows/ci.yml`):** Parallel `backend-ci` (DB seed + full API test suite) and `frontend-ci` (`npm ci` + `npm run build`), alongside Render (`render.yaml`) and Vercel (`vercel.json`) production blueprints.
-
----
-
-## Technology Stack
-
-| Layer | Technologies |
-| :--- | :--- |
-| **Backend** | Python 3.11, FastAPI, SQLAlchemy 2.0, Alembic, Pydantic v2, PyJWT, bcrypt, Uvicorn/Gunicorn |
-| **Frontend** | React 19, Vite, Tailwind CSS 4.0, Framer Motion, React Hook Form, Zod, Axios |
-| **Database** | SQLite (Local Dev), PostgreSQL 16 (Docker & Production) |
-| **DevOps & Deployment** | Docker, Docker Compose, Nginx, GitHub Actions CI, Render, Vercel |
+### 3. Multi-Stage Docker & Dual-Job CI
+- **Backend Container:** `python:3.11-slim` running as a non-root user with Uvicorn/Gunicorn and `/health` probes.
+- **Frontend Container:** Multi-stage `node:20-alpine` build copied into `nginx:alpine` with Gzip compression and SPA fallback routing.
+- **GitHub Actions (`.github/workflows/ci.yml`):** Parallel `backend-ci` (DB seed + 27-test API suite) and `frontend-ci` (`npm ci` + `npm run build`).
 
 ---
 
-## Repository
+## Technology Stack & Source Code
 
-<div class="repositories d-flex flex-wrap flex-md-row flex-column justify-content-start align-items-center mt-3">
-  {% include repository/repo.liquid repository="naitik-cs/Blueprint-Library" %}
-</div>
+`Python 3.11` · `FastAPI` · `SQLAlchemy 2.0` · `Alembic` · `PostgreSQL 16` · `SQLite` · `React 19` · `Vite` · `Tailwind CSS 4` · `Docker` · `Nginx` · `GitHub Actions CI`
+
+- **Source Code:** [github.com/naitik-cs/Blueprint-Library](https://github.com/naitik-cs/Blueprint-Library)

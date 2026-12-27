@@ -3,6 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='85'>🗺️</text></svg>" />
     <title>OSM Route Engine — Live Udaipur Shortest-Path Visualizer</title>
     <link
       rel="stylesheet"
@@ -69,7 +70,10 @@
       }
       .stat-val { color: #38bdf8; font-weight: 700; }
       .stat-gold { color: #fbbf24; font-weight: 700; }
-      #map { flex: 1; width: 100%; }
+      #map { flex: 1; width: 100%; background: #0f172a; }
+      .leaflet-tile-pane {
+        filter: invert(100%) hue-rotate(180deg) brightness(90%) contrast(92%) saturate(70%);
+      }
       a.back { color: #94a3b8; font-size: 0.84rem; text-decoration: none; }
       a.back:hover { color: #fff; }
     </style>
@@ -102,9 +106,9 @@
       crossorigin=""
     ></script>
     <script>
-      const map = L.map("map").setView([24.585, 73.701], 14);
-      L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
-        attribution: "&copy; OpenStreetMap contributors &copy; CARTO",
+      const map = L.map("map", { preferCanvas: true }).setView([24.585, 73.701], 14);
+      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        attribution: "&copy; OpenStreetMap contributors",
         maxZoom: 19,
       }).addTo(map);
 
@@ -159,6 +163,9 @@
       }
 
       function runAlgorithm(kind, src, dst) {
+        if (src === dst) {
+          return { dist: 0, explored: [src], path: [src], ms: 0 };
+        }
         const n = nodes.length;
         const t0 = performance.now();
         const explored = [];
@@ -237,10 +244,19 @@
         return { dist: mu, explored, path, ms: performance.now() - t0 };
       }
 
+      const ALGO_LABELS = {
+        astar: "A* Search (Haversine)",
+        bidirectional: "Bidirectional Dijkstra",
+        dijkstra: "Standard Dijkstra",
+      };
+
       function nearestNode(lat, lon) {
+        const cosLat = Math.cos((lat * Math.PI) / 180);
         let best = 0, bestD = Infinity;
         for (let i = 0; i < nodes.length; i++) {
-          const d = (nodes[i][0] - lat) ** 2 + (nodes[i][1] - lon) ** 2;
+          const dlat = nodes[i][0] - lat;
+          const dlon = (nodes[i][1] - lon) * cosLat;
+          const d = dlat * dlat + dlon * dlon;
           if (d < bestD) { bestD = d; best = i; }
         }
         return best;
@@ -280,15 +296,30 @@
         step();
 
         document.getElementById("statsBar").innerHTML =
-          `<span>Algorithm: <span class="stat-val">${kind.toUpperCase()}</span></span>` +
+          `<span>Algorithm: <span class="stat-val">${ALGO_LABELS[kind] || kind}</span></span>` +
           `<span>Distance: <span class="stat-gold">${(res.dist / 1000).toFixed(2)} km</span></span>` +
           `<span>Nodes Explored: <span class="stat-val">${res.explored.length.toLocaleString()} / ${nodes.length.toLocaleString()}</span></span>` +
-          `<span>JS Runtime: <span class="stat-val">${res.ms.toFixed(2)} ms</span></span>`;
+          `<span>Browser JS: <span class="stat-val">${res.ms.toFixed(2)} ms</span> (C++17 -O3 avg: 0.06 ms)</span>` +
+          `<span style="color:#94a3b8">&#9679; Cyan: Explored &middot; Gold: Optimal Path</span>`;
       }
 
-      function pickFarPair() {
-        srcNode = nearestNode(24.576, 73.684);
-        dstNode = nearestNode(24.595, 73.718);
+      function runCompareAll() {
+        const rd = runAlgorithm("dijkstra", srcNode, dstNode);
+        const rb = runAlgorithm("bidirectional", srcNode, dstNode);
+        const ra = runAlgorithm("astar", srcNode, dstNode);
+        animateResult("astar", ra);
+        document.getElementById("statsBar").innerHTML =
+          `<span>Optimal Distance: <span class="stat-gold">${(ra.dist / 1000).toFixed(2)} km</span></span>` +
+          `<span>Dijkstra: <span class="stat-val">${rd.explored.length.toLocaleString()} nodes</span></span>` +
+          `<span>Bidirectional: <span class="stat-val">${rb.explored.length.toLocaleString()} nodes</span></span>` +
+          `<span>A* (shown): <span class="stat-gold">${ra.explored.length.toLocaleString()} nodes (${(rd.explored.length / Math.max(1, ra.explored.length)).toFixed(1)}&times; fewer)</span></span>` +
+          `<span style="color:#94a3b8">Browser JS (${ra.ms.toFixed(2)} ms) &middot; C++17 -O3 avg: 0.06 ms &middot; &#9679; Cyan: Explored &middot; Gold: Optimal Path</span>`;
+      }
+
+      function pickDemoPair() {
+        // Direct cross-town corridor north of Lake Pichola where A* pruning shines cleanly
+        srcNode = nearestNode(24.596, 73.686);
+        dstNode = nearestNode(24.580, 73.716);
       }
 
       fetch("udaipur_graph.json")
@@ -300,15 +331,21 @@
             adj[u].push([v, w]);
             adj[v].push([u, w]);
           }
-          pickFarPair();
-          animateResult("astar", runAlgorithm("astar", srcNode, dstNode));
+          pickDemoPair();
+          runCompareAll();
         });
 
       map.on("click", (e) => {
         const picked = nearestNode(e.latlng.lat, e.latlng.lng);
-        if (clickState === 0) { srcNode = picked; clickState = 1; drawMarkers(); }
-        else {
-          dstNode = picked; clickState = 0;
+        if (clickState === 0) {
+          srcNode = picked;
+          clickState = 1;
+          drawMarkers();
+          document.getElementById("statsBar").innerHTML =
+            `<span class="stat-gold">Origin set — click anywhere on the Udaipur road network to choose Destination.</span>`;
+        } else {
+          dstNode = picked;
+          clickState = 0;
           const k = document.getElementById("algo").value;
           animateResult(k, runAlgorithm(k, srcNode, dstNode));
         }
@@ -321,20 +358,9 @@
       document.getElementById("randomBtn").onclick = () => {
         srcNode = Math.floor(Math.random() * nodes.length);
         dstNode = Math.floor(Math.random() * nodes.length);
-        const k = document.getElementById("algo").value;
-        animateResult(k, runAlgorithm(k, srcNode, dstNode));
+        runCompareAll();
       };
-      document.getElementById("compareBtn").onclick = () => {
-        const rd = runAlgorithm("dijkstra", srcNode, dstNode);
-        const rb = runAlgorithm("bidirectional", srcNode, dstNode);
-        const ra = runAlgorithm("astar", srcNode, dstNode);
-        animateResult("astar", ra);
-        document.getElementById("statsBar").innerHTML =
-          `<span>Distance: <span class="stat-gold">${(ra.dist / 1000).toFixed(2)} km</span></span>` +
-          `<span>Dijkstra: <span class="stat-val">${rd.explored.length} nodes (${rd.ms.toFixed(2)} ms)</span></span>` +
-          `<span>Bidirectional: <span class="stat-val">${rb.explored.length} nodes (${rb.ms.toFixed(2)} ms)</span></span>` +
-          `<span>A*: <span class="stat-gold">${ra.explored.length} nodes (${ra.ms.toFixed(2)} ms, ${(rd.explored.length / Math.max(1, ra.explored.length)).toFixed(1)}x fewer)</span></span>`;
-      };
+      document.getElementById("compareBtn").onclick = runCompareAll;
     </script>
   </body>
 </html>
