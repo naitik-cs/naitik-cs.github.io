@@ -2,11 +2,11 @@
   "basics": {
     "name": "Naitik Sharma",
     "label": "Computer Science & Engineering Student",
-    "image": "",
+    "image": "/assets/img/naitik_profile.jpg",
     "email": "naitiksharma6159@gmail.com",
     "phone": "+91-7426880340",
-    "url": "https://github.com/naitik-cs",
-    "summary": "Computer Science student with a strong foundation in Python, Data Structures and Algorithms, Object-Oriented Programming, SQL, and database fundamentals. Experienced in building practical software projects including AI-powered study tools and forest intelligence applications. Passionate about problem solving, software development, and learning new technologies.",
+    "url": "https://naitik-cs.github.io",
+    "summary": "Computer Science & Engineering undergraduate specializing in Python, Data Structures & Algorithms, Full-Stack Web Development (FastAPI, React, SQL), and Applied AI (RAG, FAISS, Computer Vision). Focused on building reliable, real-world software systems with clean architecture and automated testing.",
     "profiles": [
       {
         "network": "GitHub",
@@ -29,68 +29,81 @@
       "endDate": "2024",
       "summary": "",
       "highlights": [
-        "Solved Python programming tasks focused on logic building, problem solving, and structured programming.",
-        "Implemented data structures and programming concepts through practical assignments.",
-        "Improved debugging, clean coding, and problem-solving skills through hands-on development."
+        "Engineered modular Python applications (To-Do List manager, Calculator, Rock-Paper-Scissors) applying structured control flow, input validation, and core data structures.",
+        "Strengthened debugging, algorithmic problem-solving, and clean-code practices through iterative testing across internship deliverables."
       ]
     }
   ],
   "education": [
     {
-      "institution": "Institute of Engineering and Technology (IET), MLSU",
+      "institution": "Institute of Engineering and Technology (IET), Mohanlal Sukhadia University (MLSU)",
       "area": "Computer Science and Engineering",
       "studyType": "Bachelor of Technology (B.Tech)",
       "startDate": "2024",
-      "endDate": "Present",
+      "endDate": "2028 (Expected)",
       "score": "",
-      "courses": [],
-      "highlights": ["Expected graduation in 2028."]
+      "courses": [
+        "Data Structures & Algorithms",
+        "Object-Oriented Programming",
+        "Database Management Systems (SQL)",
+        "Software Engineering"
+      ],
+      "highlights": []
     }
   ],
   "projects": [
     {
       "name": "Knowledge Tracker – Personalized AI Study Coach",
       "url": "https://github.com/naitik-cs/knowledge-tracker",
-      "summary": "Personalized study platform built with React, FastAPI, SQLite, and Gemini AI.",
+      "summary": "React, FastAPI, SQLite, Gemini AI, FAISS, Pytest",
       "highlights": [
-        "Built a personalized study platform using React, FastAPI, SQLite, and Gemini AI.",
-        "Developed an AI-powered Socratic Study Coach that guides students through questions instead of directly giving answers.",
-        "Implemented Retrieval-Augmented Generation (RAG) using FAISS for semantic search across study PDFs and TF-IDF based search for notes.",
-        "Integrated study profiles and conversation history to provide personalized learning assistance."
+        "Built a full-stack study platform using React, FastAPI, SQLite, and Gemini AI with user authentication, personalized study profiles, and persistent conversation history.",
+        "Designed an AI-powered Socratic Study Coach that guides learners through targeted follow-up questions rather than directly giving away answers.",
+        "Implemented hybrid RAG combining FAISS vector semantic search over uploaded study PDFs with TF-IDF search across personal notes; wrote automated Pytest suites for API, auth, retention, and recommendation modules."
       ],
       "startDate": "2026",
       "endDate": "2026"
     },
     {
       "name": "VanDrishti – AI-Powered Forest Intelligence Platform",
-      "summary": "AI-based platform for forest site assessment, tree analysis, and environmental monitoring.",
+      "summary": "Python, Computer Vision, Graph Algorithms, NASA FIRMS",
       "highlights": [
-        "Developed an AI-based platform for forest site assessment, tree analysis, and environmental monitoring.",
-        "Implemented computer vision based tree detection and enumeration using RGB imagery.",
-        "Designed optimal field path planning using graph-based shortest path algorithms such as Dijkstra's algorithm.",
-        "Integrated NASA FIRMS data for forest fire detection and designed degradation-risk analysis using satellite imagery."
+        "Developed an AI platform for forest site assessment, automated tree analysis, and environmental monitoring.",
+        "Implemented computer-vision tree detection and enumeration on RGB imagery to quantify canopy density.",
+        "Formulated optimal field traversal as a shortest-path graph problem using Dijkstra's algorithm, and integrated NASA FIRMS satellite fire-detection data with satellite-imagery degradation-risk analysis."
       ],
       "startDate": "2026",
       "endDate": "2026"
     },
     {
-      "name": "Music Player using Doubly Linked List",
-      "url": "https://github.com/naitik-cs/Music-Player-using-DLL-doubly-linked-list-DSA-",
-      "summary": "Command-line music player implemented with a doubly linked list.",
+      "name": "Blueprint Library – Full-Stack Ebook Publishing Platform",
+      "url": "https://github.com/naitik-cs/Blueprint-Library",
+      "summary": "React 19, FastAPI, SQLAlchemy 2.0, JWT, Docker",
       "highlights": [
-        "Developed a command-line music player using a doubly linked list.",
-        "Implemented play-next, play-previous, repeat, and playlist traversal functionality.",
-        "Handled edge cases such as empty and single-node playlists while practicing pointer manipulation."
+        "Architected a full-stack digital reading platform using FastAPI, SQLAlchemy 2.0 / Alembic, and React 19 + Tailwind CSS, packaged with Docker Compose and GitHub Actions CI.",
+        "Implemented JWT (PyJWT/bcrypt) authentication, role-based access control (READER/ADMIN), a free/premium chapter paywall engine, and an Admin CMS for managing categories, books, and chapters.",
+        "Built cross-device debounced reading-progress synchronization, personal bookmarks, and customizable reader typography/theme controls."
+      ],
+      "startDate": "2026",
+      "endDate": "2026"
+    },
+    {
+      "name": "Music Player – Doubly Linked List Web App",
+      "url": "https://github.com/naitik-cs/Music-Player-using-DLL-doubly-linked-list-DSA-",
+      "summary": "Python, Flask, SQLite, Doubly Linked List",
+      "highlights": [
+        "Implemented a custom Doubly Linked List playlist engine in Python supporting O(1) play-next, play-previous, repeat, and bidirectional traversal with pointer edge-case handling for empty and single-node playlists.",
+        "Extended the core data structure into a Flask + SQLite REST backend to serve interactive playlist controls."
       ],
       "startDate": "2025",
-      "endDate": "2025"
+      "endDate": "2026"
     },
     {
       "name": "Browser History Management System",
       "url": "https://github.com/naitik-cs/Projects",
-      "summary": "Browser history navigation simulator built with a doubly linked list.",
+      "summary": "Python, Doubly Linked List",
       "highlights": [
-        "Built a browser history simulation using a doubly linked list.",
+        "Built a browser history navigation simulator using a doubly linked list.",
         "Implemented visit, back, and forward navigation using a current-position pointer."
       ],
       "startDate": "2025",
@@ -101,60 +114,50 @@
     {
       "name": "Languages",
       "icon": "fa-solid fa-code",
-      "keywords": ["Python", "C", "C++"]
+      "keywords": ["Python", "C", "C++", "JavaScript", "SQL", "HTML/CSS"]
     },
     {
-      "name": "Data Structures & Algorithms",
-      "icon": "fa-solid fa-diagram-project",
+      "name": "Web & Backend",
+      "icon": "fa-solid fa-server",
       "keywords": [
-        "Arrays",
-        "Strings",
-        "Linked Lists",
-        "Doubly Linked List",
-        "Stack",
-        "Queue",
-        "Recursion",
-        "Searching",
-        "Sorting",
-        "Time Complexity",
-        "Problem Solving"
+        "FastAPI",
+        "Flask",
+        "React",
+        "Vite",
+        "Tailwind CSS",
+        "SQLAlchemy",
+        "Alembic",
+        "REST APIs",
+        "JWT Authentication"
       ]
     },
     {
-      "name": "Programming Concepts",
-      "icon": "fa-solid fa-cubes",
+      "name": "AI / ML & Retrieval",
+      "icon": "fa-solid fa-brain",
       "keywords": [
-        "Object-Oriented Programming (OOP)",
-        "Classes and Objects",
-        "Inheritance",
-        "Encapsulation",
-        "Polymorphism",
-        "Abstraction"
+        "Retrieval-Augmented Generation (RAG)",
+        "FAISS",
+        "scikit-learn",
+        "TF-IDF",
+        "Gemini AI",
+        "Computer Vision"
       ]
     },
     {
-      "name": "Database",
+      "name": "Core CS & Databases",
       "icon": "fa-solid fa-database",
       "keywords": [
-        "SQL",
+        "Data Structures & Algorithms",
+        "OOP",
         "SQLite",
-        "Relational Database Concepts",
-        "CRUD Operations",
-        "Joins",
-        "Primary Key",
-        "Foreign Key",
-        "Database Design"
+        "PostgreSQL",
+        "Relational Database Design"
       ]
-    },
-    {
-      "name": "AI/ML & Tools",
-      "icon": "fa-solid fa-brain",
-      "keywords": ["RAG", "FAISS", "scikit-learn"]
     },
     {
       "name": "Developer Tools",
       "icon": "fa-solid fa-wrench",
-      "keywords": ["Git", "GitHub", "VS Code", "SQLite"]
+      "keywords": ["Git", "GitHub", "GitHub Actions (CI/CD)", "Docker", "Pytest", "VS Code"]
     }
   ]
 }

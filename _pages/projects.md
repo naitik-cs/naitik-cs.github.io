@@ -2,10 +2,10 @@
 layout: page
 title: projects
 permalink: /projects/
-description: AI-powered applications and core data-structures projects.
+description: Full-stack, AI-powered, and core data-structures projects.
 nav: true
 nav_order: 1
-display_categories: [AI, DSA]
+display_categories: [AI, Full-Stack, DSA]
 horizontal: false
 ---
 
